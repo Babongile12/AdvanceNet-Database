@@ -1164,6 +1164,17 @@
         .pick-search { width:100%; padding:11px 14px; margin-bottom:10px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:16px; font-family:inherit; }
         #pickClientList { max-height:48vh; overflow-y:auto; margin-bottom:10px; }
         .row-add { padding:2px 8px; font-size:12px; margin-left:6px; }
+        .badge-tvbox { background:#fff3e0; color:#bf360c; }
+        .dot.orange { background:#fbbf24; }
+        .offline-bar { background:#3b2a05; border:1px solid #7a5a12; color:#fde68a; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.45; margin-bottom:12px; }
+        .contact-link { color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; word-break:break-all; }
+        .contact-actions { display:flex; flex-direction:column; gap:10px; }
+        .contact-actions .btn { width:100%; padding:12px; font-size:15px; }
+        .inline-check { display:flex; align-items:center; gap:8px; font-weight:500; }
+        .inline-check input { width:auto; }
+        #contactModal, #pickClientModal { z-index:1500; }
+        .toast { z-index:2000 !important; position:fixed; left:50%; bottom:92px; transform:translateX(-50%); background:#0f2747; border:1px solid var(--accent); color:#fff; padding:10px 16px; border-radius:12px; z-index:300; max-width:88vw; font-size:14px; line-height:1.4; opacity:0; transition:opacity .25s; pointer-events:none; text-align:center; }
+        .toast.show { opacity:1; }
     </style>
 </head>
 <body>
@@ -1245,6 +1256,8 @@
                 <span class="backup-indicator no-print" id="backupIndicator"><span class="dot green" id="backupDot"></span><span id="backupText">☁️ Synced</span></span>
             </div>
 
+            <div id="offlineBar" class="offline-bar no-print" style="display:none;"></div>
+
             <nav class="nav no-print" id="nav">
                 <button data-page="dashboard" onclick="showPage('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Home</button>
                 <button data-page="clients" onclick="showPage('clients')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.8.9 3 2.8 3 5.6"/></svg>Clients</button>
@@ -1277,6 +1290,10 @@
                     <div class="number" id="laptopCount">0</div>
                     <div class="label">Laptops</div>
                 </div>
+                <div class="stat-card">
+                    <div class="number" id="tvboxCount">0</div>
+                    <div class="label">TV Boxes</div>
+                </div>
             </div>
                 <div class="card"><h3>Recently updated</h3><div id="recentList"></div></div>
             </section>
@@ -1307,6 +1324,8 @@
             <section class="page" id="page-settings">
                 <div class="card"><h3>Account</h3><p id="acctEmail"></p>
                     <div class="row"><button class="btn btn-secondary" onclick="lockApp()">🔒 Lock now</button><button class="btn btn-secondary" onclick="signOutAll()">🚪 Sign out</button><button class="btn btn-secondary" id="installBtn" style="display:none;" onclick="installApp()">📲 Install app</button></div></div>
+                <div class="card"><h3>WhatsApp country code</h3><p>Turns numbers like 077... into international numbers for WhatsApp. Numbers that already start with + are left as they are.</p>
+                    <div class="row"><input type="text" id="ccInput" class="pick-search" inputmode="numeric" style="width:120px;margin:0;" placeholder="263"><button class="btn btn-primary" onclick="saveCountryCode()">Save</button></div></div>
                 <div class="card"><h3>Change password</h3><p>Your data stays readable. It is re-protected with the new password.</p>
                     <form onsubmit="handleChangePw(event)"><input type="password" id="cpCur" placeholder="Current password" autocomplete="current-password" required>
                         <input type="password" id="cpNew" placeholder="New password (8+ characters)" autocomplete="new-password" required>
@@ -1348,6 +1367,11 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="clientEmail">Email (optional)</label>
+                            <input type="email" id="clientEmail" placeholder="e.g., john@example.com" autocapitalize="none" spellcheck="false" oninput="syncTvboxEmail()">
+                        </div>
+
+                        <div class="form-group">
                             <label>
                                 <input type="checkbox" id="isExistingClient" onchange="toggleExistingClient()">
                                 This is an existing client (add device to their profile)
@@ -1373,6 +1397,7 @@
                                 <button type="button" class="active" data-type="wifi" onclick="selectDeviceType('wifi')">📶 WiFi</button>
                                 <button type="button" data-type="camera" onclick="selectDeviceType('camera')">📷 Camera</button>
                                 <button type="button" data-type="laptop" onclick="selectDeviceType('laptop')">💻 Laptop</button>
+                                <button type="button" data-type="tvbox" onclick="selectDeviceType('tvbox')">📺 TV Box</button>
                             </div>
 
                             <!-- WiFi Fields -->
@@ -1431,6 +1456,24 @@
                             </div>
 
                             <!-- Laptop Fields -->
+                            <div class="device-fields" id="tvboxFields">
+                                <div class="form-group">
+                                    <label for="tvboxModel">Box Model (optional)</label>
+                                    <input type="text" id="tvboxModel" placeholder="e.g., Mecool KM6, X96 Max">
+                                </div>
+                                <div class="form-group">
+                                    <label class="inline-check"><input type="checkbox" id="tvboxSameEmail" checked onchange="syncTvboxEmail()"> Use the client's email for this account</label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tvboxEmail">Account Email</label>
+                                    <input type="email" id="tvboxEmail" placeholder="Account email" autocapitalize="none" spellcheck="false">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tvboxPassword">Account Password</label>
+                                    <input type="text" id="tvboxPassword" placeholder="Account password">
+                                </div>
+                            </div>
+
                             <div class="device-fields" id="laptopFields">
                                 <div class="form-row">
                                     <div class="form-group">
@@ -1470,6 +1513,18 @@
             </div>
 
             <!-- VIEW CLIENT MODAL -->
+            <!-- CONTACT ACTIONS -->
+            <div class="modal-overlay" id="contactModal">
+                <div class="modal" style="max-width:360px;">
+                    <div class="modal-header">
+                        <h3 id="contactTitle">Contact</h3>
+                        <button class="modal-close" onclick="closeModal('contactModal')">✕</button>
+                    </div>
+                    <p id="contactValue" style="color:var(--text-light);margin-bottom:14px;word-break:break-all;"></p>
+                    <div class="contact-actions" id="contactActions"></div>
+                </div>
+            </div>
+
             <!-- PICK CLIENT FOR NEW DEVICE -->
             <div class="modal-overlay" id="pickClientModal">
                 <div class="modal" style="max-width:460px;">
@@ -1495,7 +1550,8 @@
                     </div>
 
                     <div id="viewClientInfo" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
-                        <p><strong>📞 Phone:</strong> <span id="viewPhone"></span></p>
+                        <p><strong>📞 Phone:</strong> <a href="#" class="contact-link" id="viewPhone" onclick="openContactSheet('phone');return false;"></a></p>
+                        <p><strong>✉️ Email:</strong> <a href="#" class="contact-link" id="viewEmail" onclick="openContactSheet('email');return false;"></a></p>
                         <p><strong>📍 Address:</strong> <span id="viewAddress"></span></p>
                     </div>
 
@@ -1568,6 +1624,8 @@
     const clientsRef = () => db.collection('users').doc(uid).collection('clients');
 
     function getDefaultData() { return { clients: [], nextId: 1 }; }
+    // Offline-friendly read: use the on-device copy when there is no connection
+    function readDoc(ref) { return navigator.onLine ? ref.get().catch(() => ref.get({ source: 'cache' })) : ref.get({ source: 'cache' }); }
     function loadData() { return dataCache || getDefaultData(); }
 
     async function initKeys(email, pw) {
@@ -1584,7 +1642,7 @@
         let verified = false;
         if (!(auth.currentUser && norm(auth.currentUser.email) === e)) { await auth.signInWithEmailAndPassword(e, pw); verified = true; }
         uid = auth.currentUser.uid;
-        const snap = await keyRef().get();
+        const snap = await readDoc(keyRef());
         if (!snap.exists) return { recoveryKey: await initKeys(e, pw) };
         keysDoc = snap.data();
         try {
@@ -1599,10 +1657,14 @@
 
     function listenClients() {
         return new Promise((resolve, reject) => {
-            let first = true;
-            unsubClients = clientsRef().onSnapshot(async snap => {
+            let first = true, skippedPending = false;
+            unsubClients = clientsRef().onSnapshot({ includeMetadataChanges: true }, async snap => {
                 const key = dek;
-                if (!key || (!first && snap.metadata.hasPendingWrites)) return;
+                if (!key) return;
+                pendingWrites = snap.metadata.hasPendingWrites; refreshSync();
+                if (!first && pendingWrites) { skippedPending = true; return; }
+                if (!first && !skippedPending && typeof snap.docChanges === 'function' && snap.docChanges().length === 0) return;
+                skippedPending = false;
                 const list = [], lj = {};
                 for (const d of snap.docs) {
                     try { const c = JSON.parse(td.decode(await unseal(key, d.data()))); list.push(c); lj[c.id] = JSON.stringify(c); }
@@ -1629,18 +1691,30 @@
                 if (lastJson[c.id] !== s) { lastJson[c.id] = s; const sealed = await seal(key, te.encode(s)); ops.push(col.doc(String(c.id)).set(Object.assign({ t: Date.now() }, sealed))); }
             }
             Object.keys(lastJson).forEach(id => { if (!seen.has(id)) { delete lastJson[id]; ops.push(col.doc(id).delete()); } });
+            if (ops.length) { pendingWrites = true; refreshSync(); }
             ops.forEach(p => p.catch(e => { console.error(e); setSync('error'); }));
         };
         const p = syncChain.then(run); syncChain = p.catch(() => {}); return p;
     }
 
-    function setSync(state) {
-        const dot = el('backupDot'), text = el('backupText');
+    let pendingWrites = false, syncError = false, persistenceOk = true;
+    function refreshSync() {
+        const dot = el('backupDot'), text = el('backupText'), bar = el('offlineBar');
         if (!dot) return;
-        dot.className = 'dot ' + (state === 'error' ? 'red' : 'green');
-        text.textContent = state === 'error' ? 'Save failed!' : (state === 'saved' ? 'Saved' : '☁️ Synced');
-        if (state === 'saved') setTimeout(() => { if (text.textContent === 'Saved') text.textContent = '☁️ Synced'; }, 2000);
+        const off = !navigator.onLine;
+        let cls = 'green', msg = '☁️ Synced';
+        if (syncError) { cls = 'red'; msg = 'Save failed!'; }
+        else if (off) { cls = 'orange'; msg = '📴 Offline'; }
+        else if (pendingWrites) { cls = 'orange'; msg = '⏳ Syncing…'; }
+        dot.className = 'dot ' + cls; text.textContent = msg;
+        if (bar) {
+            bar.style.display = off ? 'block' : 'none';
+            bar.textContent = "📴 You're offline. Keep working: everything is saved on this phone and uploads by itself when you're back online." + (persistenceOk ? '' : ' Keep this app open until then.');
+        }
     }
+    function setSync(state) { syncError = state === 'error'; refreshSync(); }
+    window.addEventListener('online', refreshSync);
+    window.addEventListener('offline', refreshSync);
 
     async function saveData(data) {
         dataCache = data;
@@ -1684,6 +1758,7 @@
         el('loginScreen').style.display = 'none';
         el('mainApp').classList.remove('hidden');
         el('acctEmail').textContent = 'Signed in as ' + (auth.currentUser ? auth.currentUser.email : '');
+        el('ccInput').value = getCC();
         showPage('dashboard'); renderAll(); setSync('idle');
     }
 
@@ -1710,6 +1785,7 @@
 
     async function handleLogin(e) {
         e.preventDefault();
+        if (!navigator.onLine && !(auth && auth.currentUser)) return fe('loginError', '❌ The first sign-in on a device needs internet. After that AdvanceNet works offline.');
         const pw = el('loginPassword').value;
         await withBusy(el('loginBtn'), 'Unlocking…', async () => {
             try { await authReady; await afterLogin(await login(el('loginEmail').value, pw)); el('loginPassword').value = ''; }
@@ -1719,6 +1795,7 @@
 
     async function handleSetup(e) {
         e.preventDefault();
+        if (!navigator.onLine) return fe('setupError', '❌ Creating an account needs internet.');
         const email = norm(el('setupEmail').value), pw = el('setupPassword').value;
         if (!email.includes('@')) return fe('setupError', '❌ Enter a valid email address.');
         if (pw.length < MIN_PW) return fe('setupError', '❌ Password must be at least ' + MIN_PW + ' characters.');
@@ -1746,6 +1823,7 @@
     function cancelRecovery() { pending = null; showAuth('login'); }
 
     async function forgotPassword() {
+        if (!navigator.onLine) return fe('loginError', '❌ Resetting a password needs internet.');
         const email = norm(el('loginEmail').value);
         if (!email.includes('@')) return fe('loginError', '❌ Type your email above first, then tap Forgot password.');
         try { await authReady; await auth.sendPasswordResetEmail(email); }
@@ -1799,10 +1877,95 @@
     }
     function copyRecKey() { if (navigator.clipboard) navigator.clipboard.writeText(el('recKeyText').textContent).then(() => alert('Copied.')).catch(() => {}); }
     async function regenRecovery() {
+        if (!navigator.onLine) { alert('Making a new recovery key needs internet.'); return; }
         if (!confirm('Create a new recovery key? The old one will stop working.')) return;
         const rec = newRecoveryKey();
         try { Object.assign(keysDoc, await wrapRec(dekRaw, rec)); await keyRef().set(keysDoc); await showRecoveryKey(rec); }
         catch (err) { alert(authMsg(err)); }
+    }
+
+    // ---------------- helpers: toast, clipboard, contact actions ----------------
+    function toast(msg) {
+        let x = el('toast');
+        if (!x) { x = document.createElement('div'); x.id = 'toast'; x.className = 'toast'; document.body.appendChild(x); }
+        x.textContent = msg; x.classList.add('show');
+        clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove('show'), 3200);
+    }
+    function legacyCopy(text) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta); ta.select(); let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove(); return ok;
+    }
+    function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopy(text));
+        return Promise.resolve(legacyCopy(text));
+    }
+    function copyFrom(id, label) { copyToClipboard(el(id).textContent).then(ok => toast(ok ? '✅ ' + label + ' copied' : 'Could not copy')); }
+    function launchLink(url, newTab) {
+        const a = document.createElement('a'); a.href = url; a.rel = 'noopener';
+        if (newTab) a.target = '_blank';
+        document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    const getCC = () => (localStorage.getItem('advancenet_cc') || '263').replace(/\D/g, '');
+    function saveCountryCode() {
+        const v = el('ccInput').value.replace(/\D/g, '');
+        if (!v) { toast('Enter digits only, for example 263 or 27.'); return; }
+        localStorage.setItem('advancenet_cc', v); toast('✅ Country code saved: +' + v);
+    }
+    // Turn a local or international number into digits for wa.me
+    function waNumber(raw) {
+        const s = String(raw || '').trim(), cc = getCC();
+        let d = s.replace(/\D/g, '');
+        if (s.startsWith('+')) return d;
+        if (d.startsWith('00')) return d.slice(2);
+        if (d.startsWith('0')) return cc + d.slice(1);
+        if (d.startsWith(cc) && d.length >= cc.length + 8) return d;
+        return cc + d;
+    }
+
+    let contactTarget = null;
+    function openContactSheet(kind, clientId) {
+        const c = loadData().clients.find(x => x.id === (clientId || currentViewClientId));
+        if (!c) return;
+        const value = String(kind === 'phone' ? c.phone : c.email || '').trim();
+        if (!value) { toast(kind === 'email' ? 'No email saved for this client. Tap Edit to add one.' : 'No phone number saved.'); return; }
+        contactTarget = { kind, value };
+        el('contactTitle').textContent = (kind === 'phone' ? '📞 ' : '✉️ ') + c.name;
+        el('contactValue').textContent = value;
+        el('contactActions').innerHTML = kind === 'phone'
+            ? '<button class="btn btn-success" onclick="contactAction(\'whatsapp\')">💬 Message on WhatsApp</button><button class="btn btn-primary" onclick="contactAction(\'call\')">📞 Call</button><button class="btn btn-secondary" onclick="contactAction(\'copy\')">📋 Copy number</button>'
+            : '<button class="btn btn-primary" onclick="contactAction(\'mail\')">✉️ Send email</button><button class="btn btn-secondary" onclick="contactAction(\'copy\')">📋 Copy email</button>';
+        el('contactModal').classList.add('active');
+    }
+    function contactAction(action) {
+        const { kind, value } = contactTarget;
+        if (action === 'copy') { copyToClipboard(value).then(ok => toast(ok ? '✅ Copied' : 'Could not copy')); return; }
+        closeModal('contactModal');
+        if (action === 'whatsapp') launchLink('https://wa.me/' + waNumber(value), true);
+        else if (action === 'call') launchLink('tel:' + value.replace(/[^\d+]/g, ''));
+        else if (action === 'mail') {
+            copyToClipboard(value);   // always copied too, in case no email app opens
+            launchLink('mailto:' + value);
+            setTimeout(() => { if (!document.hidden && document.hasFocus()) toast('No email app opened. The address is copied: paste it into your email.'); }, 1300);
+        }
+    }
+
+    // "Use the client's email" for TV box accounts
+    function currentClientEmail() {
+        const id = parseInt(el('existingClientDropdown').value);
+        if ((deviceOnlyMode || el('isExistingClient').checked) && id) {
+            const c = loadData().clients.find(x => x.id === id);
+            return c ? (c.email || '') : '';
+        }
+        return el('clientEmail').value.trim();
+    }
+    function syncTvboxEmail() {
+        const same = el('tvboxSameEmail'), box = el('tvboxEmail');
+        if (!same || !box) return;
+        if (same.checked) { box.value = currentClientEmail(); box.readOnly = true; box.placeholder = "Client has no email yet"; }
+        else { box.readOnly = false; box.placeholder = 'Account email'; }
     }
 
     // ---------------- install as app (PWA) ----------------
@@ -1913,7 +2076,7 @@
         const clients = data.clients || [];
         const totalClients = clients.length;
         let totalDevices = 0;
-        let wifiCount = 0, cameraCount = 0, laptopCount = 0;
+        let wifiCount = 0, cameraCount = 0, laptopCount = 0, tvboxCount = 0;
 
         clients.forEach(c => {
             const devices = c.devices || [];
@@ -1922,6 +2085,7 @@
                 if (d.type === 'wifi') wifiCount++;
                 else if (d.type === 'camera') cameraCount++;
                 else if (d.type === 'laptop') laptopCount++;
+                else if (d.type === 'tvbox') tvboxCount++;
             });
         });
 
@@ -1930,6 +2094,7 @@
         document.getElementById('wifiCount').textContent = wifiCount;
         document.getElementById('cameraCount').textContent = cameraCount;
         document.getElementById('laptopCount').textContent = laptopCount;
+        document.getElementById('tvboxCount').textContent = tvboxCount;
     }
 
     function renderClientList() {
@@ -1943,7 +2108,8 @@
             filtered = clients.filter(c =>
                 c.name.toLowerCase().includes(search) ||
                 c.phone.toLowerCase().includes(search) ||
-                (c.address && c.address.toLowerCase().includes(search))
+                (c.address && c.address.toLowerCase().includes(search)) ||
+                (c.email && c.email.toLowerCase().includes(search))
             );
         }
 
@@ -1984,7 +2150,7 @@
         filtered.forEach(c => {
             const deviceCount = (c.devices || []).length;
             const deviceBadges = (c.devices || []).map(d => {
-                const labels = { wifi: '📶 WiFi', camera: '📷 Camera', laptop: '💻 Laptop' };
+                const labels = { wifi: '📶 WiFi', camera: '📷 Camera', laptop: '💻 Laptop', tvbox: '📺 TV Box' };
                 return `<span class="badge badge-${d.type}">${labels[d.type] || d.type}</span>`;
             }).join(' ');
 
@@ -1993,7 +2159,7 @@
             html += `
                 <tr onclick="viewClient(${c.id})">
                     <td><strong>${escapeHtml(c.name)}</strong></td>
-                    <td>${escapeHtml(c.phone)}</td>
+                    <td><a href="#" class="contact-link" onclick="event.stopPropagation();openContactSheet('phone',${c.id});return false;">${escapeHtml(c.phone)}</a></td>
                     <td>${escapeHtml(c.address || '—')}</td>
                     <td>
                         ${deviceBadges || 'No devices'}
@@ -2047,7 +2213,7 @@
 
     function renderPickList() {
         const q = document.getElementById('pickClientSearch').value.toLowerCase().trim();
-        const list = loadData().clients.filter(c => !q || [c.name, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(q)))
+        const list = loadData().clients.filter(c => !q || [c.name, c.phone, c.address, c.email].some(v => String(v || '').toLowerCase().includes(q)))
             .sort((a, b) => String(a.name).localeCompare(String(b.name)));
         document.getElementById('pickClientList').innerHTML = list.length
             ? list.map(c => '<div class="recent-item" onclick="openAddDevice(' + c.id + ')"><div><b>' + escapeHtml(c.name) + '</b><br><small>' + escapeHtml(c.phone || '') + (c.address ? ' · ' + escapeHtml(c.address) : '') + '</small></div><small>' + (c.devices || []).length + ' devices</small></div>').join('')
@@ -2068,7 +2234,8 @@
         document.querySelector('.device-section > label').textContent = 'Device details';
         document.getElementById('isExistingClient').checked = true;
         document.getElementById('existingClientDropdown').value = String(clientId);
-        ['clientName', 'clientPhone', 'clientAddress'].forEach(id => { document.getElementById(id).disabled = true; });
+        ['clientName', 'clientPhone', 'clientAddress', 'clientEmail'].forEach(id => { document.getElementById(id).disabled = true; });
+        syncTvboxEmail();
         const n = (client.devices || []).length;
         document.getElementById('deviceBanner').innerHTML = '👤 <b>' + escapeHtml(client.name) + '</b><br><small>' + escapeHtml(client.phone || '') + ' · ' + n + (n === 1 ? ' device' : ' devices') + ' saved already</small>';
     }
@@ -2090,7 +2257,8 @@
         modal.classList.remove('device-mode');
         document.querySelector('#clientForm button[type=submit]').textContent = '💾 Save Client';
         document.querySelector('.device-section > label').textContent = 'Add Device (optional)';
-        ['clientName', 'clientPhone', 'clientAddress'].forEach(id => { document.getElementById(id).disabled = false; });
+        ['clientName', 'clientPhone', 'clientAddress', 'clientEmail'].forEach(id => { document.getElementById(id).disabled = false; });
+        document.getElementById('tvboxEmail').readOnly = false;
         document.getElementById('editClientId').value = '';
         document.getElementById('isExistingClient').checked = false;
         document.getElementById('existingClientSelect').classList.add('hidden');
@@ -2106,6 +2274,7 @@
                 document.getElementById('clientName').value = client.name;
                 document.getElementById('clientPhone').value = client.phone;
                 document.getElementById('clientAddress').value = client.address || '';
+                document.getElementById('clientEmail').value = client.email || ''; syncTvboxEmail();
                 document.getElementById('clientNotes').value = client.notes || '';
             }
         } else {
@@ -2132,7 +2301,7 @@
             selectDiv.classList.remove('hidden');
             nameInput.disabled = true;
             phoneInput.disabled = true;
-            addressInput.disabled = true;
+            addressInput.disabled = true; document.getElementById('clientEmail').disabled = true; document.getElementById('clientEmail').value = '';
             nameInput.value = '';
             phoneInput.value = '';
             addressInput.value = '';
@@ -2141,7 +2310,7 @@
             selectDiv.classList.add('hidden');
             nameInput.disabled = false;
             phoneInput.disabled = false;
-            addressInput.disabled = false;
+            addressInput.disabled = false; document.getElementById('clientEmail').disabled = false;
         }
     }
 
@@ -2170,6 +2339,7 @@
             document.getElementById('clientName').value = client.name;
             document.getElementById('clientPhone').value = client.phone;
             document.getElementById('clientAddress').value = client.address || '';
+                document.getElementById('clientEmail').value = client.email || ''; syncTvboxEmail();
         }
     }
 
@@ -2178,9 +2348,10 @@
             btn.classList.toggle('active', btn.dataset.type === type);
         });
 
-        ['wifiFields', 'cameraFields', 'laptopFields'].forEach(id => {
+        ['wifiFields', 'cameraFields', 'laptopFields', 'tvboxFields'].forEach(id => {
             document.getElementById(id).classList.toggle('active', id === type + 'Fields');
         });
+        if (type === 'tvbox') syncTvboxEmail();
     }
 
     function saveClient(e) {
@@ -2190,7 +2361,7 @@
         const isExisting = document.getElementById('isExistingClient').checked;
         const existingClientId = parseInt(document.getElementById('existingClientDropdown').value);
 
-        let clientName, clientPhone, clientAddress;
+        let clientName, clientPhone, clientAddress, clientEmail;
 
         if (isExisting && existingClientId) {
             const existing = data.clients.find(c => c.id === existingClientId);
@@ -2201,10 +2372,12 @@
             clientName = existing.name;
             clientPhone = existing.phone;
             clientAddress = existing.address || '';
+            clientEmail = existing.email || '';
         } else {
             clientName = document.getElementById('clientName').value.trim();
             clientPhone = document.getElementById('clientPhone').value.trim();
             clientAddress = document.getElementById('clientAddress').value.trim();
+            clientEmail = document.getElementById('clientEmail').value.trim();
 
             if (!clientName || !clientPhone) {
                 alert('Please enter client name and phone number.');
@@ -2212,6 +2385,8 @@
             }
         }
 
+        const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        if (clientEmail && !emailOk(clientEmail)) { alert('Please enter a valid email address.'); return; }
         const deviceType = document.querySelector('.device-type-selector button.active').dataset.type;
         let device = null;
 
@@ -2241,10 +2416,20 @@
             if (model || serial) {
                 device = { type: 'laptop', model, serial, os, username, password };
             }
+        } else if (deviceType === 'tvbox') {
+            const model = document.getElementById('tvboxModel').value.trim();
+            const email = document.getElementById('tvboxEmail').value.trim();
+            const password = document.getElementById('tvboxPassword').value.trim();
+            if (document.getElementById('tvboxSameEmail').checked && !email) {
+                alert("This client has no email saved yet. Untick \"Use the client's email\" and type the account email, or add the client's email first.");
+                return;
+            }
+            if (email && !emailOk(email)) { alert('Please enter a valid account email.'); return; }
+            if (email || password) device = { type: 'tvbox', model, email, password };
         }
 
         if (deviceOnlyMode && !device) {
-            alert('Fill in the device details first: WiFi needs a network name and password, a camera needs a model or IP, a laptop needs a model or serial.');
+            alert('Fill in the device details first: WiFi needs a network name and password, a camera needs a model or IP, a laptop needs a model or serial, an Android box needs an account email or password.');
             return;
         }
 
@@ -2258,6 +2443,7 @@
                 client.name = clientName;
                 client.phone = clientPhone;
                 client.address = clientAddress;
+                client.email = clientEmail;
                 if (notes) client.notes = notes;
                 if (device) {
                     if (!client.devices) client.devices = [];
@@ -2285,6 +2471,7 @@
                     name: clientName,
                     phone: clientPhone,
                     address: clientAddress,
+                    email: clientEmail,
                     devices: [],
                     notes: '',
                     createdAt: now,
@@ -2340,6 +2527,7 @@
         document.getElementById('viewClientName').textContent = client.name;
         document.getElementById('viewPhone').textContent = client.phone || '—';
         document.getElementById('viewAddress').textContent = client.address || '—';
+        document.getElementById('viewEmail').textContent = client.email || '—';
 
         renderViewDevices(client);
         renderViewNotes(client);
@@ -2364,7 +2552,7 @@
 
         let html = '<div class="device-list">';
         devices.forEach((d, index) => {
-            const typeLabels = { wifi: '📶 WiFi', camera: '📷 Camera', laptop: '💻 Laptop' };
+            const typeLabels = { wifi: '📶 WiFi', camera: '📷 Camera', laptop: '💻 Laptop', tvbox: '📺 TV Box' };
             html += `
                 <div class="device-item" id="device_${client.id}_${index}">
                     <div class="device-info">
@@ -2388,6 +2576,18 @@
                     <div class="detail">IP: ${escapeHtml(d.ip || '—')}${d.port ? ':'+escapeHtml(d.port) : ''}</div>
                     <div class="detail">Location: ${escapeHtml(d.location || '—')}</div>
                     <div class="detail">Username: ${escapeHtml(d.username || '—')}</div>
+                    <div class="password-field">
+                        <span>Password: </span>
+                        <span class="pw-text hidden" id="pw_${client.id}_${index}">${escapeHtml(d.password || '—')}</span>
+                        <button class="btn btn-secondary btn-xs" onclick="togglePasswordVisibility('pw_${client.id}_${index}')">👁️</button>
+                        <button class="btn btn-secondary btn-xs" onclick="copyPassword('pw_${client.id}_${index}')">📋</button>
+                    </div>
+                `;
+            } else if (d.type === 'tvbox') {
+                html += `
+                    <div class="detail">Model: ${escapeHtml(d.model || '—')}</div>
+                    <div class="detail">Account email: <span id="em_${client.id}_${index}">${escapeHtml(d.email || '—')}</span>
+                        <button class="btn btn-secondary btn-xs" onclick="copyFrom('em_${client.id}_${index}', 'Email')">📋</button></div>
                     <div class="password-field">
                         <span>Password: </span>
                         <span class="pw-text hidden" id="pw_${client.id}_${index}">${escapeHtml(d.password || '—')}</span>
@@ -2547,13 +2747,13 @@
         let y = 128;
         doc.setTextColor(20, 30, 50); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(String(client.name || 'Client'), M, y); y += 20;
         doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(90, 100, 120);
-        [['Phone', client.phone], ['Address', client.address], ['Generated', new Date().toLocaleString()]].forEach(r => { if (r[1]) { doc.text(r[0] + ': ' + r[1], M, y); y += 15; } });
+        [['Phone', client.phone], ['Email', client.email], ['Address', client.address], ['Generated', new Date().toLocaleString()]].forEach(r => { if (r[1]) { doc.text(r[0] + ': ' + r[1], M, y); y += 15; } });
         y += 12;
         devices.forEach(d => {
             const rows = Object.entries(d).filter(([k, v]) => k !== 'type' && v);
             if (y + 40 + rows.length * 16 > H - 60) { footer(); doc.addPage(); y = 56; }
             doc.setFillColor(232, 240, 255); doc.roundedRect(M, y, W - 2 * M, 26, 5, 5, 'F');
-            doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(15, 40, 90); doc.text(String(d.type || 'device').toUpperCase(), M + 12, y + 17); y += 44;
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(15, 40, 90); doc.text(({ tvbox: 'ANDROID / TV BOX' }[d.type] || String(d.type || 'device').toUpperCase()), M + 12, y + 17); y += 44;
             rows.forEach(([k, v]) => {
                 doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(110, 120, 140); doc.text(k.charAt(0).toUpperCase() + k.slice(1), M + 12, y);
                 doc.setFont('courier', 'bold'); doc.setFontSize(11); doc.setTextColor(20, 30, 50); doc.text(String(v), M + 120, y); y += 16;
@@ -2619,7 +2819,7 @@
         }
         firebase.initializeApp(CFG);
         auth = firebase.auth(); db = firebase.firestore();
-        db.enablePersistence({ synchronizeTabs: true }).catch(function (e) { console.warn('Offline cache unavailable:', e.code); });
+        db.enablePersistence({ synchronizeTabs: true }).catch(function (e) { persistenceOk = false; console.warn('Offline cache unavailable:', e.code); });
         auth.onAuthStateChanged(function (u) { authReadyResolve(); if (u && !dek && !el('loginEmail').value) el('loginEmail').value = u.email; });
         showAuth('login');
     });
