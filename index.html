@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>AdvanceNet</title>
+
+    <meta name="theme-color" content="#081226">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AdvanceNet">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <style>
+        /* ========== CSS RESET & ROOT VARIABLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --secondary: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc04;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #202124;
+            --text-light: #5f6368;
+            --border: #dadce0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --radius: 10px;
+            --transition: all 0.3s ease;
+            --header-height: 60px;
+        }
+
+        /* Dark Mode */
+        .dark-mode {
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #e8eaed;
+            --text-light: #9aa0a6;
+            --border: #3c4043;
+            --shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* ========== CONTAINERS ========== */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            transition: var(--transition);
+            min-height: 95vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ========== LOGIN SCREEN ========== */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+            #loginScreen h1 {
+                font-size: 28px;
+                color: var(--primary);
+                margin-bottom: 8px;
+            }
+
+            #loginScreen .subtitle {
+                color: var(--text-light);
+                margin-bottom: 30px;
+                font-size: 15px;
+            }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 30px 24px;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 340px;
+            border: 1px solid var(--border);
+        }
+
+            .login-box label {
+                display: block;
+                text-align: left;
+                font-weight: 600;
+                margin-bottom: 6px;
+                font-size: 14px;
+            }
+
+            .login-box input[type="password"],
+            .login-box input[type="text"] {
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid var(--border);
+                border-radius: 8px;
+                font-size: 18px;
+                letter-spacing: 8px;
+                background: var(--bg);
+                color: var(--text);
+                transition: var(--transition);
+                text-align: center;
+            }
+
+            .login-box input:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+            }
+
+            .login-box .pin-toggle {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 12px 0;
+                font-size: 14px;
+                color: var(--text-light);
+                cursor: pointer;
+                justify-content: center;
+            }
+
+                .login-box .pin-toggle input {
+                    width: auto;
+                    letter-spacing: 0;
+                    margin: 0;
+                }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 14px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            white-space: nowrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background: var(--primary-dark);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+            }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+            .btn-secondary:hover {
+                background: var(--border);
+            }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+            .btn-success:hover {
+                opacity: 0.85;
+            }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+            .btn-danger:hover {
+                opacity: 0.85;
+            }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-xs {
+            padding: 3px 8px;
+            font-size: 10px;
+        }
+
+        /* ========== HEADER / NAV ========== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+            .header .brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .header .brand h2 {
+                    font-size: 18px;
+                    color: var(--primary);
+                }
+
+                .header .brand small {
+                    color: var(--text-light);
+                    font-weight: normal;
+                    font-size: 11px;
+                }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+            .header-actions .btn {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+        .backup-indicator {
+            font-size: 11px;
+            color: var(--text-light);
+            padding: 4px 8px;
+            background: var(--bg);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+            .backup-indicator .dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+
+                .backup-indicator .dot.green {
+                    background: var(--secondary);
+                }
+
+                .backup-indicator .dot.yellow {
+                    background: var(--warning);
+                }
+
+                .backup-indicator .dot.red {
+                    background: var(--danger);
+                }
+
+        .drive-status {
+            font-size: 10px;
+            color: var(--text-light);
+            padding: 2px 8px;
+            background: var(--bg);
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        /* ========== SEARCH BAR ========== */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+            .search-bar input {
+                flex: 1;
+                padding: 10px 14px;
+                border: 2px solid var(--border);
+                border-radius: 8px;
+                font-size: 14px;
+                background: var(--bg);
+                color: var(--text);
+                transition: var(--transition);
+                min-width: 150px;
+            }
+
+                .search-bar input:focus {
+                    outline: none;
+                    border-color: var(--primary);
+                    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+                }
+
+            .search-bar .btn {
+                flex-shrink: 0;
+            }
+
+        /* ========== STATS CARDS ========== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+            .stat-card .number {
+                font-size: 22px;
+                font-weight: 700;
+                color: var(--primary);
+            }
+
+            .stat-card .label {
+                font-size: 11px;
+                color: var(--text-light);
+                margin-top: 2px;
+            }
+
+        /* ========== CLIENT TABLE ========== */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 0px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 500px;
+        }
+
+            table th {
+                text-align: left;
+                padding: 10px 12px;
+                background: var(--bg);
+                color: var(--text-light);
+                font-weight: 600;
+                border-bottom: 2px solid var(--border);
+                cursor: pointer;
+                user-select: none;
+                font-size: 12px;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+                table th:hover {
+                    color: var(--primary);
+                }
+
+            table td {
+                padding: 10px 12px;
+                border-bottom: 1px solid var(--border);
+                vertical-align: middle;
+                font-size: 13px;
+                word-break: break-word;
+            }
+
+            table tr:hover {
+                background: var(--bg);
+                cursor: pointer;
+            }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 16px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 1px 2px;
+        }
+
+        .badge-wifi {
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .badge-camera {
+            background: #f3e5f5;
+            color: #4a148c;
+        }
+
+        .badge-laptop {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+            .empty-state .icon {
+                font-size: 40px;
+                margin-bottom: 12px;
+            }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            animation: fadeIn 0.2s ease;
+            overflow-y: auto;
+        }
+
+            .modal-overlay.active {
+                display: flex;
+            }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 95vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+            .modal-header h3 {
+                font-size: 18px;
+            }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            padding: 0 6px;
+            line-height: 1;
+        }
+
+            .modal-close:hover {
+                color: var(--danger);
+            }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                font-size: 13px;
+                margin-bottom: 3px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                width: 100%;
+                padding: 8px 12px;
+                border: 2px solid var(--border);
+                border-radius: 8px;
+                font-size: 14px;
+                background: var(--bg);
+                color: var(--text);
+                transition: var(--transition);
+                font-family: inherit;
+            }
+
+            .form-group textarea {
+                resize: vertical;
+                min-height: 60px;
+            }
+
+                .form-group input:focus,
+                .form-group select:focus,
+                .form-group textarea:focus {
+                    outline: none;
+                    border-color: var(--primary);
+                    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+                }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .device-section {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: var(--radius);
+            margin-top: 8px;
+            border: 1px solid var(--border);
+        }
+
+            .device-section .device-type-selector {
+                display: flex;
+                gap: 6px;
+                margin-bottom: 10px;
+                flex-wrap: wrap;
+            }
+
+                .device-section .device-type-selector button {
+                    padding: 5px 12px;
+                    border: 2px solid var(--border);
+                    border-radius: 16px;
+                    background: transparent;
+                    cursor: pointer;
+                    font-weight: 500;
+                    transition: var(--transition);
+                    color: var(--text);
+                    font-size: 12px;
+                    flex: 1;
+                    min-width: 60px;
+                }
+
+                    .device-section .device-type-selector button.active {
+                        border-color: var(--primary);
+                        background: var(--primary);
+                        color: white;
+                    }
+
+        .device-fields {
+            display: none;
+        }
+
+            .device-fields.active {
+                display: block;
+            }
+
+        /* ========== CLIENT PROFILE VIEW ========== */
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .profile-header .client-info h3 {
+                font-size: 20px;
+            }
+
+            .profile-header .client-info p {
+                color: var(--text-light);
+                margin-top: 2px;
+                font-size: 14px;
+            }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+            .tabs button {
+                padding: 8px 16px;
+                background: none;
+                border: none;
+                border-bottom: 3px solid transparent;
+                font-weight: 600;
+                font-size: 13px;
+                cursor: pointer;
+                color: var(--text-light);
+                transition: var(--transition);
+                flex: 1;
+                text-align: center;
+                min-width: 60px;
+            }
+
+                .tabs button.active {
+                    color: var(--primary);
+                    border-bottom-color: var(--primary);
+                }
+
+        .tab-content {
+            display: none;
+        }
+
+            .tab-content.active {
+                display: block;
+            }
+
+        .device-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .device-item {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+            .device-item .device-info {
+                flex: 1;
+                min-width: 150px;
+            }
+
+                .device-item .device-info strong {
+                    display: block;
+                    margin-bottom: 2px;
+                    font-size: 14px;
+                }
+
+                .device-item .device-info .detail {
+                    font-size: 12px;
+                    color: var(--text-light);
+                }
+
+        .password-field {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+            .password-field .pw-text {
+                font-family: monospace;
+                font-size: 13px;
+                background: var(--card-bg);
+                padding: 2px 10px;
+                border-radius: 4px;
+                border: 1px solid var(--border);
+                min-width: 60px;
+            }
+
+                .password-field .pw-text.hidden {
+                    filter: blur(5px);
+                    user-select: none;
+                }
+
+        .note-item {
+            background: var(--bg);
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--primary);
+            margin-bottom: 6px;
+        }
+
+            .note-item .note-date {
+                font-size: 11px;
+                color: var(--text-light);
+                margin-bottom: 2px;
+            }
+
+            .note-item .note-text {
+                font-size: 13px;
+            }
+
+        /* ========== SETTINGS DROPDOWN ========== */
+        .settings-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+            .settings-dropdown .dropdown-content {
+                display: none;
+                position: absolute;
+                right: 0;
+                top: 100%;
+                background: var(--card-bg);
+                min-width: 180px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+                border-radius: var(--radius);
+                border: 1px solid var(--border);
+                z-index: 100;
+                margin-top: 4px;
+                overflow: hidden;
+            }
+
+                .settings-dropdown .dropdown-content.active {
+                    display: block;
+                }
+
+                .settings-dropdown .dropdown-content button {
+                    display: block;
+                    width: 100%;
+                    padding: 10px 14px;
+                    border: none;
+                    background: none;
+                    text-align: left;
+                    font-size: 13px;
+                    cursor: pointer;
+                    color: var(--text);
+                    transition: var(--transition);
+                    font-family: inherit;
+                }
+
+                    .settings-dropdown .dropdown-content button:hover {
+                        background: var(--bg);
+                    }
+
+                .settings-dropdown .dropdown-content .divider {
+                    height: 1px;
+                    background: var(--border);
+                    margin: 4px 0;
+                }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            body {
+                padding: 6px;
+            }
+
+            .container {
+                padding: 12px;
+                margin: 0;
+                border-radius: 8px;
+                min-height: 98vh;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+            }
+
+                .header .brand h2 {
+                    font-size: 16px;
+                }
+
+            .header-actions {
+                justify-content: stretch;
+                flex-wrap: wrap;
+            }
+
+                .header-actions .btn {
+                    flex: 1;
+                    justify-content: center;
+                    font-size: 11px;
+                    padding: 5px 8px;
+                }
+
+            .backup-indicator {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+
+            .drive-status {
+                font-size: 9px;
+                padding: 2px 6px;
+            }
+
+            .login-box {
+                padding: 20px 16px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+
+            .stat-card {
+                padding: 8px;
+            }
+
+                .stat-card .number {
+                    font-size: 18px;
+                }
+
+                .stat-card .label {
+                    font-size: 10px;
+                }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+                .search-bar input {
+                    font-size: 14px;
+                    padding: 8px 12px;
+                }
+
+                .search-bar .btn {
+                    width: 100%;
+                    justify-content: center;
+                }
+
+            table {
+                font-size: 12px;
+                min-width: 400px;
+            }
+
+                table th, table td {
+                    padding: 6px 8px;
+                }
+
+            .modal {
+                padding: 16px;
+                margin: 6px;
+                max-width: 100%;
+            }
+
+            .modal-header h3 {
+                font-size: 16px;
+            }
+
+            .device-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .device-section .device-type-selector button {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+
+            .settings-dropdown .dropdown-content {
+                right: auto;
+                left: 0;
+                width: 100%;
+                min-width: unset;
+            }
+
+            .tabs button {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            .profile-header .client-info h3 {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 8px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-actions .btn {
+                font-size: 10px;
+                padding: 4px 6px;
+            }
+
+            .header .brand h2 {
+                font-size: 14px;
+            }
+
+            table {
+                font-size: 11px;
+                min-width: 320px;
+            }
+
+                table th, table td {
+                    padding: 4px 6px;
+                }
+
+            .badge {
+                font-size: 9px;
+                padding: 2px 6px;
+            }
+
+            .device-item .device-info .detail {
+                font-size: 11px;
+            }
+
+            .password-field .pw-text {
+                font-size: 11px;
+            }
+        }
+
+        /* ========== UTILITY ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        .mt-12 {
+            margin-top: 12px;
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+
+        .mb-12 {
+            margin-bottom: 12px;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .gap-6 {
+            gap: 6px;
+        }
+
+        .gap-8 {
+            gap: 8px;
+        }
+
+        .gap-10 {
+            gap: 10px;
+        }
+
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: var(--text-light);
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .text-danger {
+            color: var(--danger);
+        }
+
+        /* Print styles for PDF generation */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .device-item {
+                break-inside: avoid;
+                border: 1px solid #ddd;
+            }
+
+            .password-field .pw-text.hidden {
+                filter: none !important;
+            }
+        }
+
+        /* ========== AUTH (email + password) ========== */
+        .login-box .auth-field {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .login-box input.auth-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            letter-spacing: normal;
+            text-align: left;
+            background: var(--bg);
+            color: var(--text);
+            transition: var(--transition);
+        }
+
+        .login-box .auth-note {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 12px;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .login-box .auth-link {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 14px;
+            padding: 4px;
+        }
+
+        .login-box .login-error {
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .login-box button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        /* ========== AdvanceNet navy theme ========== */
+        :root, .dark-mode { --primary:#3b82f6; --primary-dark:#2563eb; --secondary:#22c55e; --danger:#f0524f; --warning:#fbbf24; --bg:#081226; --card-bg:#0d1b36; --text:#e8eef9; --text-light:#8da2c4; --border:#1b2f55; --shadow:0 8px 28px rgba(0,0,0,.35); --radius:14px; --accent:#38bdf8; }
+        body { background: radial-gradient(1000px 560px at 85% -10%, #1a408544, transparent 60%), radial-gradient(800px 500px at -10% 110%, #0b3a6b44, transparent 60%), #060d1d; display:block; padding:0; }
+        .container { background:transparent; box-shadow:none; max-width:1100px; margin:0 auto; padding:14px 14px 100px; min-height:100vh; }
+        .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 2px 14px; }
+        .brandmark { display:flex; align-items:center; gap:10px; }
+        .brandmark b { font-size:20px; letter-spacing:.3px; color:#fff; }
+        .brandmark small { display:block; color:var(--text-light); font-size:11px; margin-top:1px; }
+        .logo { width:40px; height:40px; border-radius:11px; flex:none; box-shadow:0 4px 14px #0009; }
+        .logo.big { width:76px; height:76px; border-radius:21px; margin-bottom:14px; }
+        .nav { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:#0a1730ee; backdrop-filter:blur(14px); border-top:1px solid var(--border); padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px)); }
+        .nav button { flex:1; background:none; border:0; color:var(--text-light); display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; font-weight:600; padding:7px 0; border-radius:12px; cursor:pointer; }
+        .nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .nav button.active { color:#fff; background:linear-gradient(180deg,#2563eb33,#2563eb0f); }
+        .nav button.active svg { stroke:var(--accent); }
+        .page { display:none; } .page.active { display:block; }
+        .card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+        .card h3 { font-size:15px; margin-bottom:4px; } .card p { color:var(--text-light); font-size:13px; line-height:1.5; margin-bottom:12px; }
+        .card input[type=password] { width:100%; padding:10px 12px; margin-bottom:8px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-size:15px; }
+        .hero { background:linear-gradient(135deg,#17428c,#0b1f45 62%,#081226); border:1px solid #2450a0; border-radius:18px; padding:20px; margin-bottom:14px; }
+        .hero h2 { font-size:22px; color:#fff; } .hero p { color:#a9c2ea; font-size:13px; margin-top:4px; }
+        .row { display:flex; gap:8px; flex-wrap:wrap; }
+        .stat-card { background:var(--card-bg); border:1px solid var(--border); } .stat-card .number { color:var(--accent); }
+        .recent-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 2px; border-bottom:1px solid var(--border); cursor:pointer; }
+        .recent-item:last-child { border-bottom:0; } .recent-item small { color:var(--text-light); }
+        .reckey { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:17px; letter-spacing:1px; text-align:center; background:var(--bg); border:1px dashed var(--accent); border-radius:10px; padding:14px; color:#fff; user-select:all; word-break:break-all; }
+        .login-info { color:#7dd3fc; font-size:12.5px; line-height:1.5; margin:10px 0; text-align:left; display:none; }
+        .login-box { max-width:380px; }
+        @media (min-width:900px) { .nav { top:0; bottom:auto; right:auto; width:92px; flex-direction:column; justify-content:flex-start; gap:6px; border-top:0; border-right:1px solid var(--border); padding:96px 8px 8px; } .container { padding-left:116px; } }
+        #clientListContainer { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        #clientListContainer table { min-width:560px; }
+        #clientListContainer th, #clientListContainer td { white-space:nowrap; }
+        .device-banner { display:none; background:linear-gradient(135deg,#17428c55,#0b1f4555); border:1px solid #2450a0; border-radius:12px; padding:12px 14px; margin-bottom:12px; font-size:14px; line-height:1.5; }
+        .device-mode .device-banner { display:block; }
+        .device-mode .identity-block { display:none; }
+        .pick-search { width:100%; padding:11px 14px; margin-bottom:10px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:16px; font-family:inherit; }
+        #pickClientList { max-height:48vh; overflow-y:auto; margin-bottom:10px; }
+        .row-add { padding:2px 8px; font-size:12px; margin-left:6px; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+
+        <!-- ==================== LOGIN SCREEN ==================== -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+            <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17428c"/><stop offset="1" stop-color="#050d22"/></linearGradient>
+            <linearGradient id="lgArc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+            <radialGradient id="lgGlow" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+            <symbol id="logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="url(#lgBg)"/><rect width="100" height="100" rx="22" fill="url(#lgGlow)"/>
+                <g fill="none" stroke="url(#lgArc)" stroke-width="7" stroke-linecap="round"><path d="M40.1 58.1A14 14 0 0 1 59.9 58.1"/><path d="M30.2 48.2A28 28 0 0 1 69.8 48.2"/><path d="M20.3 38.3A42 42 0 0 1 79.7 38.3"/></g>
+                <circle cx="50" cy="68" r="6.5" fill="#e0f2fe"/></symbol></defs></svg>
+        <div id="loginScreen">
+            <div style="margin-bottom: 20px;">
+                <svg class="logo big"><use href="#logo"/></svg>
+                <h1>AdvanceNet</h1>
+                <p class="subtitle" id="authSubtitle">Sign in to your workspace</p>
+            </div>
+            <div class="login-box">
+                <div class="login-error" id="configError"></div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)" style="display:none;">
+                    <div class="auth-field"><label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" class="auth-input" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+                    <div class="auth-field"><label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="auth-input" autocomplete="current-password" required></div>
+                    <div class="pin-toggle"><input type="checkbox" id="showLoginPw" onchange="togglePasswordFields(['loginPassword'], this.checked)"><label for="showLoginPw">Show password</label></div>
+                    <div class="login-error" id="loginError"></div>
+                    <div class="login-info" id="loginInfo"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="loginBtn" style="margin-top:12px;">Unlock</button>
+                    <button type="button" class="auth-link" onclick="forgotPassword()">Forgot password?</button>
+                    <button type="button" class="auth-link" onclick="showAuth('setup')">Create account</button>
+                </form>
+
+                <form id="setupForm" onsubmit="handleSetup(event)" style="display:none;">
+                    <div class="auth-field"><label for="setupEmail">Email</label>
+                        <input type="email" id="setupEmail" class="auth-input" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+                    <div class="auth-field"><label for="setupPassword">Password (8+ characters)</label>
+                        <input type="password" id="setupPassword" class="auth-input" autocomplete="new-password" minlength="8" required></div>
+                    <div class="auth-field"><label for="setupConfirm">Confirm password</label>
+                        <input type="password" id="setupConfirm" class="auth-input" autocomplete="new-password" minlength="8" required></div>
+                    <div class="pin-toggle"><input type="checkbox" id="showSetupPw" onchange="togglePasswordFields(['setupPassword','setupConfirm'], this.checked)"><label for="showSetupPw">Show password</label></div>
+                    <div class="login-error" id="setupError"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="setupBtn" style="margin-top:12px;">Create account</button>
+                    <p class="auth-note">Your data is encrypted on this device before it reaches the cloud. You will get a recovery key next. It is the only way back in if you forget your password.</p>
+                    <button type="button" class="auth-link" onclick="showAuth('login')">Back to sign in</button>
+                </form>
+
+                <form id="recoveryForm" onsubmit="handleRecovery(event)" style="display:none;">
+                    <p class="auth-note" style="margin-top:0">Your password was reset, so your data needs your recovery key to be unlocked again. It looks like XXXX-XXXX-XXXX-XXXX-XXXX.</p>
+                    <div class="auth-field"><label for="recoveryKeyInput">Recovery key</label>
+                        <input type="text" id="recoveryKeyInput" class="auth-input" autocapitalize="characters" spellcheck="false" autocomplete="off" required></div>
+                    <div class="login-error" id="recoveryError"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="recoveryBtn">Unlock with recovery key</button>
+                    <button type="button" class="auth-link" onclick="cancelRecovery()">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        
+<!-- ==================== MAIN APP ==================== -->
+<!-- RECOVERY KEY MODAL -->
+            <div class="modal-overlay" id="recKeyModal">
+                <div class="modal" style="max-width:380px;">
+                    <div class="modal-header"><h3>Save your recovery key</h3></div>
+                    <p style="font-size:13px;color:var(--text-light);line-height:1.5;margin-bottom:12px;">Your data is encrypted so only you can read it. If you forget your password, this key is the only way to get it back. It is shown once. Write it down or save it in a password manager.</p>
+                    <div class="reckey" id="recKeyText"></div>
+                    <div class="row" style="margin:12px 0;"><button type="button" class="btn btn-secondary" onclick="copyRecKey()">📋 Copy</button></div>
+                    <label class="pin-toggle" style="justify-content:flex-start;"><input type="checkbox" id="recKeySaved" onchange="document.getElementById('recKeyGo').disabled=!this.checked"><span>I have saved it somewhere safe</span></label>
+                    <button type="button" class="btn btn-primary btn-block" id="recKeyGo" disabled style="margin-top:8px;">Continue</button>
+                </div>
+            </div>
+
+        <div id="mainApp" class="hidden">
+            <div class="topbar no-print">
+                <div class="brandmark"><svg class="logo"><use href="#logo"/></svg><div><b>AdvanceNet</b><small>Client manager</small></div></div>
+                <span class="backup-indicator no-print" id="backupIndicator"><span class="dot green" id="backupDot"></span><span id="backupText">☁️ Synced</span></span>
+            </div>
+
+            <nav class="nav no-print" id="nav">
+                <button data-page="dashboard" onclick="showPage('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Home</button>
+                <button data-page="clients" onclick="showPage('clients')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.8.9 3 2.8 3 5.6"/></svg>Clients</button>
+                <button data-page="backup" onclick="showPage('backup')"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.5 11a3.5 3.5 0 0 1-1.5 7z"/><path d="M12 12v5m0 0-2-2m2 2 2-2"/></svg>Backup</button>
+                <button data-page="settings" onclick="showPage('settings')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+            </nav>
+
+            <section class="page active" id="page-dashboard">
+                <div class="hero"><h2>Welcome back</h2><p id="heroSub">Your clients and devices, encrypted and synced.</p>
+                    <div class="row" style="margin-top:14px;"><button class="btn btn-primary" onclick="showPage('clients');openAddClientModal()">➕ New client</button><button class="btn btn-secondary" onclick="openAddDevicePicker()">📱 Add device</button><button class="btn btn-secondary" onclick="showPage('clients')">View clients</button></div></div>
+<!-- STATS -->
+            <div class="stats no-print" id="statsContainer">
+                <div class="stat-card">
+                    <div class="number" id="totalClients">0</div>
+                    <div class="label">Clients</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="totalDevices">0</div>
+                    <div class="label">Devices</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="wifiCount">0</div>
+                    <div class="label">WiFi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="cameraCount">0</div>
+                    <div class="label">Cameras</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="laptopCount">0</div>
+                    <div class="label">Laptops</div>
+                </div>
+            </div>
+                <div class="card"><h3>Recently updated</h3><div id="recentList"></div></div>
+            </section>
+
+            <section class="page" id="page-clients">
+<!-- SEARCH BAR -->
+            <div class="search-bar no-print">
+                <input type="text" id="searchInput" placeholder="🔍 Search clients by name, phone, or address..." oninput="renderClientList()">
+                <button class="btn btn-primary" onclick="openAddClientModal()">➕ New</button>
+                <button class="btn btn-secondary" onclick="openAddDevicePicker()">📱 Add device</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('searchInput').value='';renderClientList();">✖</button>
+            </div>
+<!-- CLIENT TABLE -->
+            <div id="clientListContainer">
+                <!-- Rendered by JavaScript -->
+            </div>
+            </section>
+
+            <section class="page" id="page-backup">
+                <div class="card"><h3>☁️ Cloud backup</h3><p>Every change is encrypted on this device and saved to your Firebase automatically. Sign in on another phone and your clients appear there too.</p></div>
+                <div class="card"><h3>Export a copy</h3><p>Downloads a JSON file with all clients. This file is <b>not</b> encrypted, so every password in it is readable. Store it somewhere private.</p>
+                    <button class="btn btn-primary" onclick="exportData()">💾 Download backup</button></div>
+                <div class="card"><h3>Restore from a file</h3><p>Replaces everything with the contents of a backup file, including AdvanceNet and older Basic Communications backups.</p>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFileInput').click()">📂 Import backup</button>
+                    <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importData(event)"></div>
+            </section>
+
+            <section class="page" id="page-settings">
+                <div class="card"><h3>Account</h3><p id="acctEmail"></p>
+                    <div class="row"><button class="btn btn-secondary" onclick="lockApp()">🔒 Lock now</button><button class="btn btn-secondary" onclick="signOutAll()">🚪 Sign out</button><button class="btn btn-secondary" id="installBtn" style="display:none;" onclick="installApp()">📲 Install app</button></div></div>
+                <div class="card"><h3>Change password</h3><p>Your data stays readable. It is re-protected with the new password.</p>
+                    <form onsubmit="handleChangePw(event)"><input type="password" id="cpCur" placeholder="Current password" autocomplete="current-password" required>
+                        <input type="password" id="cpNew" placeholder="New password (8+ characters)" autocomplete="new-password" required>
+                        <input type="password" id="cpConf" placeholder="Confirm new password" autocomplete="new-password" required>
+                        <div class="login-error" id="cpMsg"></div><button type="submit" class="btn btn-primary">Update password</button></form></div>
+                <div class="card"><h3>Recovery key</h3><p>Lost your recovery key or want a fresh one? Making a new key replaces the old one.</p>
+                    <button class="btn btn-secondary" onclick="regenRecovery()">🗝️ Create new recovery key</button></div>
+                <div class="card" style="border-color:#7f2a2a;"><h3 style="color:var(--danger)">Danger zone</h3><p>Deletes every client from this device and from the cloud.</p>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear all data</button></div>
+            </section>
+
+            <!-- ==================== MODALS ==================== -->
+            <!-- ADD/EDIT CLIENT MODAL -->
+            <div class="modal-overlay" id="clientModal">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 id="clientModalTitle">Add New Client</h3>
+                        <button class="modal-close" onclick="closeModal('clientModal')">✕</button>
+                    </div>
+                    <form id="clientForm" onsubmit="saveClient(event)">
+                        <input type="hidden" id="editClientId" value="">
+                        <div class="device-banner" id="deviceBanner"></div>
+                        <div class="identity-block">
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="clientName">Client Name *</label>
+                                <input type="text" id="clientName" required placeholder="e.g., John Smith">
+                            </div>
+                            <div class="form-group">
+                                <label for="clientPhone">Phone Number *</label>
+                                <input type="text" id="clientPhone" required placeholder="071 234 5678">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientAddress">Address</label>
+                            <input type="text" id="clientAddress" placeholder="e.g., 123 Main St, Harare">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="isExistingClient" onchange="toggleExistingClient()">
+                                This is an existing client (add device to their profile)
+                            </label>
+                        </div>
+
+                        <div id="existingClientSelect" class="hidden">
+                            <div class="form-group">
+                                <label for="existingClientDropdown">Select Existing Client</label>
+                                <select id="existingClientDropdown" onchange="loadExistingClientData()">
+                                    <option value="">-- Select a client --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        </div>
+
+                        <hr style="border-color:var(--border);margin:12px 0;">
+
+                        <div class="device-section">
+                            <label style="font-weight:600;display:block;margin-bottom:6px;font-size:13px;">Add Device (optional)</label>
+                            <div class="device-type-selector">
+                                <button type="button" class="active" data-type="wifi" onclick="selectDeviceType('wifi')">📶 WiFi</button>
+                                <button type="button" data-type="camera" onclick="selectDeviceType('camera')">📷 Camera</button>
+                                <button type="button" data-type="laptop" onclick="selectDeviceType('laptop')">💻 Laptop</button>
+                            </div>
+
+                            <!-- WiFi Fields -->
+                            <div class="device-fields active" id="wifiFields">
+                                <div class="form-group">
+                                    <label for="wifiSsid">Network Name (SSID)</label>
+                                    <input type="text" id="wifiSsid" placeholder="e.g., SmithNet_5G">
+                                </div>
+                                <div class="form-group">
+                                    <label for="wifiPassword">WiFi Password</label>
+                                    <input type="text" id="wifiPassword" placeholder="e.g., MySecurePass123">
+                                </div>
+                                <div class="form-group">
+                                    <label for="wifiSecurity">Security Type</label>
+                                    <select id="wifiSecurity">
+                                        <option value="WPA2">WPA2</option>
+                                        <option value="WPA3">WPA3</option>
+                                        <option value="WEP">WEP</option>
+                                        <option value="None">None (Open)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Camera Fields -->
+                            <div class="device-fields" id="cameraFields">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="cameraModel">Model</label>
+                                        <input type="text" id="cameraModel" placeholder="e.g., Arlo Pro 4">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cameraIp">IP Address</label>
+                                        <input type="text" id="cameraIp" placeholder="e.g., 192.168.1.50">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="cameraPort">Port</label>
+                                        <input type="text" id="cameraPort" placeholder="e.g., 80" value="80">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cameraLocation">Location</label>
+                                        <input type="text" id="cameraLocation" placeholder="e.g., Front Door">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="cameraUsername">Username</label>
+                                        <input type="text" id="cameraUsername" placeholder="e.g., admin">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cameraPassword">Password</label>
+                                        <input type="text" id="cameraPassword" placeholder="e.g., cam123">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Laptop Fields -->
+                            <div class="device-fields" id="laptopFields">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="laptopModel">Model</label>
+                                        <input type="text" id="laptopModel" placeholder="e.g., Dell XPS 15">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="laptopSerial">Serial Number</label>
+                                        <input type="text" id="laptopSerial" placeholder="e.g., SN123456">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="laptopOs">Operating System</label>
+                                        <input type="text" id="laptopOs" placeholder="e.g., Windows 11 Pro">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="laptopUsername">Local Username</label>
+                                        <input type="text" id="laptopUsername" placeholder="e.g., jsmith">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="laptopPassword">Local Password</label>
+                                    <input type="text" id="laptopPassword" placeholder="e.g., laptopPass123">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-8">
+                            <label for="clientNotes">Job Notes / Challenges</label>
+                            <textarea id="clientNotes" placeholder="e.g., Router is in the basement, needs firmware update..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">💾 Save Client</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VIEW CLIENT MODAL -->
+            <!-- PICK CLIENT FOR NEW DEVICE -->
+            <div class="modal-overlay" id="pickClientModal">
+                <div class="modal" style="max-width:460px;">
+                    <div class="modal-header">
+                        <h3>Add device: choose client</h3>
+                        <button class="modal-close" onclick="closeModal('pickClientModal')">✕</button>
+                    </div>
+                    <input type="text" id="pickClientSearch" class="pick-search" placeholder="🔍 Search by name, phone or address" autocomplete="off" oninput="renderPickList()">
+                    <div id="pickClientList"></div>
+                    <button type="button" class="btn btn-secondary btn-block" onclick="closeModal('pickClientModal');openAddClientModal()">➕ New client instead</button>
+                </div>
+            </div>
+
+            <div class="modal-overlay" id="viewModal">
+                <div class="modal" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h3 id="viewClientName">Client Profile</h3>
+                        <div class="flex gap-6 flex-wrap">
+                            <button class="btn btn-success btn-sm no-print" onclick="generatePDF()">📄 PDF</button>
+                            <button class="btn btn-secondary btn-sm no-print" onclick="editClientFromView()">✏️ Edit</button>
+                            <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+                        </div>
+                    </div>
+
+                    <div id="viewClientInfo" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+                        <p><strong>📞 Phone:</strong> <span id="viewPhone"></span></p>
+                        <p><strong>📍 Address:</strong> <span id="viewAddress"></span></p>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="active" data-tab="viewDevices" onclick="switchViewTab('viewDevices')">📱 Devices</button>
+                        <button data-tab="viewNotes" onclick="switchViewTab('viewNotes')">📝 Notes</button>
+                    </div>
+
+                    <div id="viewDevices" class="tab-content active">
+                        <button class="btn btn-primary btn-sm no-print" style="margin-bottom:10px;" onclick="addDeviceFromView()">➕ Add new device</button>
+                        <div id="viewDevicesList"></div>
+                    </div>
+
+                    <div id="viewNotes" class="tab-content">
+                        <div id="viewNotesList"></div>
+                        <div style="margin-top:10px;">
+                            <textarea id="viewNewNote" placeholder="Add a new note..." style="width:100%;padding:8px 12px;border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);resize:vertical;min-height:50px;font-size:13px;"></textarea>
+                            <button class="btn btn-primary btn-sm mt-8" onclick="addNoteFromView()">➕ Add Note</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+    // ============================================================
+    // ==================== CLOUD, ENCRYPTION & AUTH ==============
+    // ============================================================
+    // Sign-in uses Firebase Auth. Client data is encrypted in the browser with a
+    // random data key (AES-256-GCM) BEFORE it is sent to Firestore, so Firebase
+    // only ever stores ciphertext. The data key is stored wrapped twice: once by
+    // your password and once by your recovery key (used after a password reset).
+
+    const CFG = window.FIREBASE_CONFIG || {};
+    const CONFIGURED = !!(CFG.apiKey && !/PASTE/i.test(CFG.apiKey) && typeof firebase !== 'undefined');
+    const ITER = 310000, MIN_PW = 8, AUTO_LOCK_MS = 5 * 60 * 1000, REC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const te = new TextEncoder(), td = new TextDecoder();
+    const el = id => document.getElementById(id);
+
+    let auth = null, db = null, uid = null, dek = null, dekRaw = null, keysDoc = null, dataCache = null;
+    let unsubClients = null, lastJson = {}, syncChain = Promise.resolve(), hiddenAt = null, pending = null;
+    let authReadyResolve; const authReady = new Promise(r => { authReadyResolve = r; });
+
+    const norm = s => String(s || '').trim().toLowerCase();
+    const normRec = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => { s += String.fromCharCode(b); }); return btoa(s); };
+    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+
+    async function kdf(secret, salt) {
+        const m = await crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: ITER, hash: 'SHA-256' }, m, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function seal(key, bytes) { const iv = rnd(12); return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, bytes)) }; }
+    async function unseal(key, o) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.ct))); }
+    async function wrapPw(raw, email, pw) { const salt = rnd(16); return { saltPw: b64(salt), pw: await seal(await kdf(norm(email) + '\n' + pw, salt), raw) }; }
+    async function wrapRec(raw, rec) { const salt = rnd(16); return { saltRec: b64(salt), rec: await seal(await kdf(normRec(rec), salt), raw) }; }
+    function newRecoveryKey() { const b = rnd(20); let s = ''; for (let i = 0; i < 20; i++) s += REC_ALPHABET[b[i] & 31]; return s.match(/.{4}/g).join('-'); }
+    async function setDek(raw) { dekRaw = raw; dek = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+
+    const keyRef = () => db.collection('users').doc(uid).collection('meta').doc('keys');
+    const clientsRef = () => db.collection('users').doc(uid).collection('clients');
+
+    function getDefaultData() { return { clients: [], nextId: 1 }; }
+    function loadData() { return dataCache || getDefaultData(); }
+
+    async function initKeys(email, pw) {
+        const raw = rnd(32), rec = newRecoveryKey();
+        keysDoc = Object.assign({ v: 1 }, await wrapPw(raw, email, pw), await wrapRec(raw, rec));
+        await keyRef().set(keysDoc);
+        await setDek(raw);
+        return rec;
+    }
+
+    // Signs in (if needed) and unlocks the data key. Throws {need:'recovery'} after a password reset.
+    async function login(email, pw) {
+        const e = norm(email);
+        let verified = false;
+        if (!(auth.currentUser && norm(auth.currentUser.email) === e)) { await auth.signInWithEmailAndPassword(e, pw); verified = true; }
+        uid = auth.currentUser.uid;
+        const snap = await keyRef().get();
+        if (!snap.exists) return { recoveryKey: await initKeys(e, pw) };
+        keysDoc = snap.data();
+        try {
+            await setDek(await unseal(await kdf(e + '\n' + pw, unb64(keysDoc.saltPw)), keysDoc.pw));
+        } catch (err) {
+            if (!verified) await auth.signInWithEmailAndPassword(e, pw); // throws if the password is simply wrong
+            pending = { email: e, pw: pw };
+            throw { need: 'recovery' };
+        }
+        return {};
+    }
+
+    function listenClients() {
+        return new Promise((resolve, reject) => {
+            let first = true;
+            unsubClients = clientsRef().onSnapshot(async snap => {
+                const key = dek;
+                if (!key || (!first && snap.metadata.hasPendingWrites)) return;
+                const list = [], lj = {};
+                for (const d of snap.docs) {
+                    try { const c = JSON.parse(td.decode(await unseal(key, d.data()))); list.push(c); lj[c.id] = JSON.stringify(c); }
+                    catch (e) { console.error('Could not decrypt', d.id); }
+                }
+                if (dek !== key) return;
+                list.sort((a, b) => a.id - b.id);
+                lastJson = lj;
+                dataCache = { clients: list, nextId: Math.max(1, (dataCache && dataCache.nextId) || 1, ...list.map(c => c.id + 1)) };
+                renderAll();
+                if (first) { first = false; resolve(); }
+            }, err => { if (first) { first = false; reject(err); } else console.error(err); });
+        });
+    }
+
+    // Encrypt and upload only the clients that changed (and delete removed ones)
+    function persist() {
+        const key = dek, data = dataCache;
+        if (!key || !data) return Promise.reject(new Error('App is locked'));
+        const run = async () => {
+            const seen = new Set(), ops = [], col = clientsRef();
+            for (const c of data.clients) {
+                const s = JSON.stringify(c); seen.add(String(c.id));
+                if (lastJson[c.id] !== s) { lastJson[c.id] = s; const sealed = await seal(key, te.encode(s)); ops.push(col.doc(String(c.id)).set(Object.assign({ t: Date.now() }, sealed))); }
+            }
+            Object.keys(lastJson).forEach(id => { if (!seen.has(id)) { delete lastJson[id]; ops.push(col.doc(id).delete()); } });
+            ops.forEach(p => p.catch(e => { console.error(e); setSync('error'); }));
+        };
+        const p = syncChain.then(run); syncChain = p.catch(() => {}); return p;
+    }
+
+    function setSync(state) {
+        const dot = el('backupDot'), text = el('backupText');
+        if (!dot) return;
+        dot.className = 'dot ' + (state === 'error' ? 'red' : 'green');
+        text.textContent = state === 'error' ? 'Save failed!' : (state === 'saved' ? 'Saved' : '☁️ Synced');
+        if (state === 'saved') setTimeout(() => { if (text.textContent === 'Saved') text.textContent = '☁️ Synced'; }, 2000);
+    }
+
+    async function saveData(data) {
+        dataCache = data;
+        renderAll();
+        try { await persist(); setSync('saved'); }
+        catch (e) { setSync('error'); alert('❌ Could not save: ' + e.message); }
+    }
+
+    function renderAll() { renderClientList(); updateStatsAndUI(); renderRecent(); populateExistingClientDropdown(); }
+
+    function renderRecent() {
+        const box = el('recentList'); if (!box) return;
+        const clients = loadData().clients.slice().sort((a, b) => String(b.lastEdited || '').localeCompare(String(a.lastEdited || '')) || b.id - a.id).slice(0, 5);
+        const devs = loadData().clients.reduce((n, c) => n + (c.devices || []).length, 0);
+        const n = loadData().clients.length; el('heroSub').textContent = n + (n === 1 ? ' client · ' : ' clients · ') + devs + (devs === 1 ? ' device' : ' devices') + ', encrypted and synced.';
+        box.innerHTML = clients.length ? clients.map(c => '<div class="recent-item" onclick="viewClient(' + c.id + ')"><div><b>' + escapeHtml(c.name || 'Unnamed') + '</b><br><small>' + escapeHtml(c.phone || 'No phone') + '</small></div><small>' + (c.devices || []).length + ' devices</small></div>').join('') : '<p style="margin:0">No clients yet. Add your first one from the Clients page.</p>';
+    }
+
+    // ---------------- screens & navigation ----------------
+    function showPage(name) {
+        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+        document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+        window.scrollTo(0, 0);
+    }
+    function closeSettingsDropdown() {}
+    function togglePasswordFields(ids, show) { ids.forEach(id => { el(id).type = show ? 'text' : 'password'; }); }
+    function fe(id, msg) { const x = el(id); x.textContent = msg; x.style.display = 'block'; }
+
+    function showAuth(mode) {
+        ['login', 'setup', 'recovery'].forEach(m => { el(m + 'Form').style.display = (m === mode && CONFIGURED) ? 'block' : 'none'; });
+        el('authSubtitle').textContent = { login: 'Sign in to your workspace', setup: 'Create your account', recovery: 'Recover your data' }[mode];
+        ['loginError', 'setupError', 'recoveryError', 'loginInfo'].forEach(id => { el(id).style.display = 'none'; });
+        ['loginPassword', 'setupPassword', 'setupConfirm', 'recoveryKeyInput'].forEach(id => { el(id).value = ''; });
+        togglePasswordFields(['loginPassword', 'setupPassword', 'setupConfirm'], false);
+        el('loginScreen').style.display = 'flex';
+        el('mainApp').classList.add('hidden');
+        if (auth && auth.currentUser && mode === 'login') el('loginEmail').value = auth.currentUser.email;
+    }
+
+    function enterApp() {
+        el('loginScreen').style.display = 'none';
+        el('mainApp').classList.remove('hidden');
+        el('acctEmail').textContent = 'Signed in as ' + (auth.currentUser ? auth.currentUser.email : '');
+        showPage('dashboard'); renderAll(); setSync('idle');
+    }
+
+    function authMsg(e) {
+        const c = (e && e.code) || '';
+        if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return '❌ Incorrect email or password.';
+        if (c === 'auth/email-already-in-use') return '❌ An account with this email already exists. Try signing in.';
+        if (c === 'auth/weak-password') return '❌ Choose a stronger password.';
+        if (c === 'auth/network-request-failed' || /offline/i.test((e && e.message) || '')) return '❌ No connection. Check your internet and try again.';
+        if (c === 'auth/too-many-requests') return '❌ Too many attempts. Wait a few minutes or reset your password.';
+        return '❌ ' + ((e && e.message) || 'Something went wrong.');
+    }
+
+    async function withBusy(btn, label, fn) {
+        const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+        try { await fn(); } finally { btn.disabled = false; btn.textContent = old; }
+    }
+
+    async function afterLogin(r) {
+        if (r.recoveryKey) await showRecoveryKey(r.recoveryKey);
+        await listenClients();
+        enterApp();
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const pw = el('loginPassword').value;
+        await withBusy(el('loginBtn'), 'Unlocking…', async () => {
+            try { await authReady; await afterLogin(await login(el('loginEmail').value, pw)); el('loginPassword').value = ''; }
+            catch (err) { if (err && err.need === 'recovery') { showAuth('recovery'); return; } fe('loginError', authMsg(err)); el('loginPassword').value = ''; }
+        });
+    }
+
+    async function handleSetup(e) {
+        e.preventDefault();
+        const email = norm(el('setupEmail').value), pw = el('setupPassword').value;
+        if (!email.includes('@')) return fe('setupError', '❌ Enter a valid email address.');
+        if (pw.length < MIN_PW) return fe('setupError', '❌ Password must be at least ' + MIN_PW + ' characters.');
+        if (pw !== el('setupConfirm').value) return fe('setupError', '❌ Passwords do not match.');
+        await withBusy(el('setupBtn'), 'Creating…', async () => {
+            try { await authReady; await auth.createUserWithEmailAndPassword(email, pw); await afterLogin(await login(email, pw)); }
+            catch (err) { fe('setupError', authMsg(err)); }
+        });
+    }
+
+    async function handleRecovery(e) {
+        e.preventDefault();
+        await withBusy(el('recoveryBtn'), 'Unlocking…', async () => {
+            let raw;
+            try { raw = await unseal(await kdf(normRec(el('recoveryKeyInput').value), unb64(keysDoc.saltRec)), keysDoc.rec); }
+            catch (err) { return fe('recoveryError', '❌ That recovery key is not correct.'); }
+            try {
+                Object.assign(keysDoc, await wrapPw(raw, pending.email, pending.pw));
+                await keyRef().set(keysDoc); await setDek(raw); pending = null;
+                await afterLogin({});
+            } catch (err) { fe('recoveryError', authMsg(err)); }
+        });
+    }
+
+    function cancelRecovery() { pending = null; showAuth('login'); }
+
+    async function forgotPassword() {
+        const email = norm(el('loginEmail').value);
+        if (!email.includes('@')) return fe('loginError', '❌ Type your email above first, then tap Forgot password.');
+        try { await authReady; await auth.sendPasswordResetEmail(email); }
+        catch (err) { if (!/user-not-found/.test(err.code || '')) return fe('loginError', authMsg(err)); }
+        const info = el('loginInfo');
+        info.textContent = 'If an account exists for ' + email + ', a reset link is on its way. After resetting, sign in with the new password and enter your recovery key when asked.';
+        info.style.display = 'block'; el('loginError').style.display = 'none';
+    }
+
+    function lockApp() {
+        if (unsubClients) { unsubClients(); unsubClients = null; }
+        dek = null; dekRaw = null; keysDoc = null; dataCache = null; lastJson = {}; pending = null;
+        document.querySelectorAll('.modal-overlay.active:not(#recKeyModal)').forEach(m => m.classList.remove('active'));
+        ['clientListContainer', 'recentList'].forEach(id => { const x = el(id); if (x) x.innerHTML = ''; });
+        showAuth('login');
+    }
+    function logout() { if (confirm('Lock the app?')) lockApp(); }
+    async function signOutAll() {
+        if (!confirm('Sign out of AdvanceNet on this device?')) return;
+        try { await syncChain; } catch (e) {}
+        lockApp(); uid = null; await auth.signOut(); showAuth('login');
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) hiddenAt = Date.now();
+        else { if (hiddenAt && dek && Date.now() - hiddenAt > AUTO_LOCK_MS) lockApp(); hiddenAt = null; }
+    });
+
+    // ---------------- account settings ----------------
+    async function handleChangePw(e) {
+        e.preventDefault();
+        const cur = el('cpCur').value, nx = el('cpNew').value;
+        if (nx.length < MIN_PW) return fe('cpMsg', '❌ New password must be at least ' + MIN_PW + ' characters.');
+        if (nx !== el('cpConf').value) return fe('cpMsg', '❌ New password and confirmation do not match.');
+        try {
+            const u = auth.currentUser;
+            await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, cur));
+            await u.updatePassword(nx);
+            Object.assign(keysDoc, await wrapPw(dekRaw, u.email, nx));
+            await keyRef().set(keysDoc);
+            e.target.reset(); el('cpMsg').style.display = 'none'; alert('✅ Password updated.');
+        } catch (err) { fe('cpMsg', authMsg(err)); }
+    }
+
+    function showRecoveryKey(rec) {
+        return new Promise(res => {
+            el('recKeyText').textContent = rec; el('recKeySaved').checked = false; el('recKeyGo').disabled = true;
+            el('recKeyGo').onclick = () => { el('recKeyModal').classList.remove('active'); el('recKeyText').textContent = ''; res(); };
+            el('recKeyModal').classList.add('active');
+        });
+    }
+    function copyRecKey() { if (navigator.clipboard) navigator.clipboard.writeText(el('recKeyText').textContent).then(() => alert('Copied.')).catch(() => {}); }
+    async function regenRecovery() {
+        if (!confirm('Create a new recovery key? The old one will stop working.')) return;
+        const rec = newRecoveryKey();
+        try { Object.assign(keysDoc, await wrapRec(dekRaw, rec)); await keyRef().set(keysDoc); await showRecoveryKey(rec); }
+        catch (err) { alert(authMsg(err)); }
+    }
+
+    // ---------------- install as app (PWA) ----------------
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstallPrompt = e; const b = el('installBtn'); if (b) b.style.display = ''; });
+    window.addEventListener('appinstalled', function () { deferredInstallPrompt = null; const b = el('installBtn'); if (b) b.style.display = 'none'; });
+    async function installApp() {
+        if (!deferredInstallPrompt) { alert('To install: open your browser menu and choose "Install app" or "Add to Home screen".'); return; }
+        deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; el('installBtn').style.display = 'none';
+    }
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function (err) { console.warn('Service worker not registered:', err); }); });
+    }
+
+    // ============================================================
+    // ==================== BACKUP SYSTEM =========================
+    // ============================================================
+
+    function exportData() {
+        const data = loadData();
+        if (!data.clients || data.clients.length === 0) {
+            alert('No data to backup!');
+            return;
+        }
+
+        try {
+            const backup = {
+                data: data,
+                exportedAt: new Date().toISOString(),
+                version: '4.0',
+                clientCount: data.clients ? data.clients.length : 0,
+                deviceCount: data.clients ? data.clients.reduce((sum, c) => sum + (c.devices ? c.devices.length : 0), 0) : 0
+            };
+
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            const date = new Date().toISOString().slice(0, 10);
+            const time = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
+            link.download = `AdvanceNet_Backup_${date}_${time}.json`;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+            alert('✅ Backup downloaded!');
+        } catch (e) {
+            alert('❌ Error creating backup: ' + e.message);
+        }
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                let dataToImport;
+
+                if (imported.data && imported.data.clients) {
+                    dataToImport = imported.data;
+                } else if (imported.clients) {
+                    dataToImport = imported;
+                } else {
+                    alert('Invalid backup file!');
+                    return;
+                }
+
+                if (!dataToImport.clients || !confirm(`This will REPLACE all data with ${dataToImport.clients.length} clients. Continue?`)) {
+                    return;
+                }
+
+                if (!dataToImport.nextId) {
+                    const maxId = dataToImport.clients.reduce((max, c) => Math.max(max, c.id || 0), 0);
+                    dataToImport.nextId = maxId + 1;
+                }
+
+                saveData(dataToImport);
+                alert('✅ Data restored!');
+                renderClientList();
+                updateStatsAndUI();
+                populateExistingClientDropdown();
+                event.target.value = '';
+            } catch (err) {
+                alert('❌ Error: ' + err.message);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function clearAllData() {
+        if (confirm('⚠️ Delete ALL data? This cannot be undone!')) {
+            if (confirm('⚠️ FINAL WARNING: This will permanently delete everything. Continue?')) {
+                saveData(getDefaultData());
+                alert('✅ All data cleared.');
+                renderClientList();
+                updateStatsAndUI();
+                populateExistingClientDropdown();
+            }
+        }
+    }
+
+    // ============================================================
+    // ==================== UI RENDERING ==========================
+    // ============================================================
+
+    function updateStatsAndUI() {
+        const data = loadData();
+        const clients = data.clients || [];
+        const totalClients = clients.length;
+        let totalDevices = 0;
+        let wifiCount = 0, cameraCount = 0, laptopCount = 0;
+
+        clients.forEach(c => {
+            const devices = c.devices || [];
+            totalDevices += devices.length;
+            devices.forEach(d => {
+                if (d.type === 'wifi') wifiCount++;
+                else if (d.type === 'camera') cameraCount++;
+                else if (d.type === 'laptop') laptopCount++;
+            });
+        });
+
+        document.getElementById('totalClients').textContent = totalClients;
+        document.getElementById('totalDevices').textContent = totalDevices;
+        document.getElementById('wifiCount').textContent = wifiCount;
+        document.getElementById('cameraCount').textContent = cameraCount;
+        document.getElementById('laptopCount').textContent = laptopCount;
+    }
+
+    function renderClientList() {
+        const data = loadData();
+        const clients = data.clients || [];
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const container = document.getElementById('clientListContainer');
+
+        let filtered = clients;
+        if (search) {
+            filtered = clients.filter(c =>
+                c.name.toLowerCase().includes(search) ||
+                c.phone.toLowerCase().includes(search) ||
+                (c.address && c.address.toLowerCase().includes(search))
+            );
+        }
+
+        filtered = filtered.slice().sort((a, b) => {
+            let av = (a[sortField] || '').toString().toLowerCase();
+            let bv = (b[sortField] || '').toString().toLowerCase();
+            let cmp = av.localeCompare(bv);
+            return sortAsc ? cmp : -cmp;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">📂</div>
+                    <h3>No clients found</h3>
+                    <p class="text-muted">${clients.length === 0 ? 'Add your first client by clicking "New"' : 'Try adjusting your search'}</p>
+                    ${clients.length === 0 ? '<button class="btn btn-primary mt-8" onclick="openAddClientModal()">➕ Add First Client</button>' : ''}
+                </div>
+            `;
+            return;
+        }
+
+        let html = `
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortClients('name')">Name</th>
+                            <th onclick="sortClients('phone')">Phone</th>
+                            <th onclick="sortClients('address')">Address</th>
+                            <th>Devices</th>
+                            <th>Last Edit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        filtered.forEach(c => {
+            const deviceCount = (c.devices || []).length;
+            const deviceBadges = (c.devices || []).map(d => {
+                const labels = { wifi: '📶 WiFi', camera: '📷 Camera', laptop: '💻 Laptop' };
+                return `<span class="badge badge-${d.type}">${labels[d.type] || d.type}</span>`;
+            }).join(' ');
+
+            const lastEdit = c.lastEdited ? new Date(c.lastEdited).toLocaleDateString() : 'Never';
+
+            html += `
+                <tr onclick="viewClient(${c.id})">
+                    <td><strong>${escapeHtml(c.name)}</strong></td>
+                    <td>${escapeHtml(c.phone)}</td>
+                    <td>${escapeHtml(c.address || '—')}</td>
+                    <td>
+                        ${deviceBadges || 'No devices'}
+                        ${deviceCount > 0 ? `<span class="text-muted" style="font-size:11px;">(${deviceCount})</span>` : ''}
+                        <button class="btn btn-secondary btn-sm row-add no-print" title="Add device" onclick="event.stopPropagation();openAddDevice(${c.id})">➕</button>
+                    </td>
+                    <td style="font-size:12px;color:var(--text-light);">${lastEdit}</td>
+                </tr>
+            `;
+        });
+
+        html += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        container.innerHTML = html;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    let sortField = 'name';
+    let sortAsc = true;
+
+    function sortClients(field) {
+        if (sortField === field) sortAsc = !sortAsc;
+        else { sortField = field; sortAsc = true; }
+        renderClientList();
+    }
+
+    // ============================================================
+    // ==================== CLIENT CRUD ===========================
+    // ============================================================
+
+    let deviceOnlyMode = false, returnToViewId = null;
+
+    // Step 1: pick (search) an existing client
+    function openAddDevicePicker() {
+        if (!loadData().clients.length) { alert('No clients yet. Add your first client first.'); openAddClientModal(); return; }
+        document.getElementById('pickClientSearch').value = '';
+        renderPickList();
+        document.getElementById('pickClientModal').classList.add('active');
+        setTimeout(() => document.getElementById('pickClientSearch').focus(), 50);
+    }
+
+    function renderPickList() {
+        const q = document.getElementById('pickClientSearch').value.toLowerCase().trim();
+        const list = loadData().clients.filter(c => !q || [c.name, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(q)))
+            .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        document.getElementById('pickClientList').innerHTML = list.length
+            ? list.map(c => '<div class="recent-item" onclick="openAddDevice(' + c.id + ')"><div><b>' + escapeHtml(c.name) + '</b><br><small>' + escapeHtml(c.phone || '') + (c.address ? ' · ' + escapeHtml(c.address) : '') + '</small></div><small>' + (c.devices || []).length + ' devices</small></div>').join('')
+            : '<p class="text-muted" style="padding:8px 2px;">No client matches. Use "New client instead" below.</p>';
+    }
+
+    // Step 2: device form for that client, with no need to retype their details
+    function openAddDevice(clientId, fromView = false) {
+        const client = loadData().clients.find(c => c.id === clientId);
+        if (!client) { alert('Client not found!'); return; }
+        closeModal('pickClientModal');
+        openAddClientModal();
+        deviceOnlyMode = true;
+        returnToViewId = fromView ? clientId : null;
+        document.getElementById('clientModal').classList.add('device-mode');
+        document.getElementById('clientModalTitle').textContent = 'Add device';
+        document.querySelector('#clientForm button[type=submit]').textContent = '💾 Save device';
+        document.querySelector('.device-section > label').textContent = 'Device details';
+        document.getElementById('isExistingClient').checked = true;
+        document.getElementById('existingClientDropdown').value = String(clientId);
+        ['clientName', 'clientPhone', 'clientAddress'].forEach(id => { document.getElementById(id).disabled = true; });
+        const n = (client.devices || []).length;
+        document.getElementById('deviceBanner').innerHTML = '👤 <b>' + escapeHtml(client.name) + '</b><br><small>' + escapeHtml(client.phone || '') + ' · ' + n + (n === 1 ? ' device' : ' devices') + ' saved already</small>';
+    }
+
+    function addDeviceFromView() {
+        if (!currentViewClientId) return;
+        const id = currentViewClientId;
+        closeModal('viewModal');
+        openAddDevice(id, true);
+    }
+
+    function openAddClientModal(clientId = null) {
+        const modal = document.getElementById('clientModal');
+        const title = document.getElementById('clientModalTitle');
+        const form = document.getElementById('clientForm');
+
+        form.reset();
+        deviceOnlyMode = false; returnToViewId = null;
+        modal.classList.remove('device-mode');
+        document.querySelector('#clientForm button[type=submit]').textContent = '💾 Save Client';
+        document.querySelector('.device-section > label').textContent = 'Add Device (optional)';
+        ['clientName', 'clientPhone', 'clientAddress'].forEach(id => { document.getElementById(id).disabled = false; });
+        document.getElementById('editClientId').value = '';
+        document.getElementById('isExistingClient').checked = false;
+        document.getElementById('existingClientSelect').classList.add('hidden');
+        document.getElementById('clientNotes').value = '';
+        selectDeviceType('wifi');
+
+        if (clientId) {
+            const data = loadData();
+            const client = data.clients.find(c => c.id === clientId);
+            if (client) {
+                title.textContent = 'Edit Client';
+                document.getElementById('editClientId').value = clientId;
+                document.getElementById('clientName').value = client.name;
+                document.getElementById('clientPhone').value = client.phone;
+                document.getElementById('clientAddress').value = client.address || '';
+                document.getElementById('clientNotes').value = client.notes || '';
+            }
+        } else {
+            title.textContent = 'Add New Client';
+        }
+
+        modal.classList.add('active');
+        populateExistingClientDropdown();
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+        closeSettingsDropdown();
+    }
+
+    function toggleExistingClient() {
+        const checked = document.getElementById('isExistingClient').checked;
+        const selectDiv = document.getElementById('existingClientSelect');
+        const nameInput = document.getElementById('clientName');
+        const phoneInput = document.getElementById('clientPhone');
+        const addressInput = document.getElementById('clientAddress');
+
+        if (checked) {
+            selectDiv.classList.remove('hidden');
+            nameInput.disabled = true;
+            phoneInput.disabled = true;
+            addressInput.disabled = true;
+            nameInput.value = '';
+            phoneInput.value = '';
+            addressInput.value = '';
+            populateExistingClientDropdown();
+        } else {
+            selectDiv.classList.add('hidden');
+            nameInput.disabled = false;
+            phoneInput.disabled = false;
+            addressInput.disabled = false;
+        }
+    }
+
+    function populateExistingClientDropdown() {
+        const data = loadData();
+        const dropdown = document.getElementById('existingClientDropdown');
+        const currentVal = dropdown.value;
+        dropdown.innerHTML = '<option value="">-- Select a client --</option>';
+        data.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = `${c.name} (${c.phone})`;
+            dropdown.appendChild(opt);
+        });
+        if (currentVal) dropdown.value = currentVal;
+    }
+
+    function loadExistingClientData() {
+        const dropdown = document.getElementById('existingClientDropdown');
+        const id = parseInt(dropdown.value);
+        if (!id) return;
+
+        const data = loadData();
+        const client = data.clients.find(c => c.id === id);
+        if (client) {
+            document.getElementById('clientName').value = client.name;
+            document.getElementById('clientPhone').value = client.phone;
+            document.getElementById('clientAddress').value = client.address || '';
+        }
+    }
+
+    function selectDeviceType(type) {
+        document.querySelectorAll('.device-type-selector button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.type === type);
+        });
+
+        ['wifiFields', 'cameraFields', 'laptopFields'].forEach(id => {
+            document.getElementById(id).classList.toggle('active', id === type + 'Fields');
+        });
+    }
+
+    function saveClient(e) {
+        e.preventDefault();
+        const data = loadData();
+        const editId = document.getElementById('editClientId').value;
+        const isExisting = document.getElementById('isExistingClient').checked;
+        const existingClientId = parseInt(document.getElementById('existingClientDropdown').value);
+
+        let clientName, clientPhone, clientAddress;
+
+        if (isExisting && existingClientId) {
+            const existing = data.clients.find(c => c.id === existingClientId);
+            if (!existing) {
+                alert('Selected client not found!');
+                return;
+            }
+            clientName = existing.name;
+            clientPhone = existing.phone;
+            clientAddress = existing.address || '';
+        } else {
+            clientName = document.getElementById('clientName').value.trim();
+            clientPhone = document.getElementById('clientPhone').value.trim();
+            clientAddress = document.getElementById('clientAddress').value.trim();
+
+            if (!clientName || !clientPhone) {
+                alert('Please enter client name and phone number.');
+                return;
+            }
+        }
+
+        const deviceType = document.querySelector('.device-type-selector button.active').dataset.type;
+        let device = null;
+
+        if (deviceType === 'wifi') {
+            const ssid = document.getElementById('wifiSsid').value.trim();
+            const password = document.getElementById('wifiPassword').value.trim();
+            const security = document.getElementById('wifiSecurity').value;
+            if (ssid && password) {
+                device = { type: 'wifi', ssid, password, security };
+            }
+        } else if (deviceType === 'camera') {
+            const model = document.getElementById('cameraModel').value.trim();
+            const ip = document.getElementById('cameraIp').value.trim();
+            const port = document.getElementById('cameraPort').value.trim();
+            const location = document.getElementById('cameraLocation').value.trim();
+            const username = document.getElementById('cameraUsername').value.trim();
+            const password = document.getElementById('cameraPassword').value.trim();
+            if (model || ip) {
+                device = { type: 'camera', model, ip, port, location, username, password };
+            }
+        } else if (deviceType === 'laptop') {
+            const model = document.getElementById('laptopModel').value.trim();
+            const serial = document.getElementById('laptopSerial').value.trim();
+            const os = document.getElementById('laptopOs').value.trim();
+            const username = document.getElementById('laptopUsername').value.trim();
+            const password = document.getElementById('laptopPassword').value.trim();
+            if (model || serial) {
+                device = { type: 'laptop', model, serial, os, username, password };
+            }
+        }
+
+        if (deviceOnlyMode && !device) {
+            alert('Fill in the device details first: WiFi needs a network name and password, a camera needs a model or IP, a laptop needs a model or serial.');
+            return;
+        }
+
+        const notes = document.getElementById('clientNotes').value.trim();
+        const now = new Date().toISOString();
+
+        if (editId) {
+            const id = parseInt(editId);
+            const client = data.clients.find(c => c.id === id);
+            if (client) {
+                client.name = clientName;
+                client.phone = clientPhone;
+                client.address = clientAddress;
+                if (notes) client.notes = notes;
+                if (device) {
+                    if (!client.devices) client.devices = [];
+                    client.devices.push(device);
+                }
+                client.lastEdited = now;
+                saveData(data);
+                alert('✅ Client updated!');
+                closeModal('clientModal');
+                renderClientList();
+                updateStatsAndUI();
+            }
+        } else {
+            let targetClient;
+
+            if (isExisting && existingClientId) {
+                targetClient = data.clients.find(c => c.id === existingClientId);
+                if (!targetClient) {
+                    alert('Selected client not found!');
+                    return;
+                }
+            } else {
+                targetClient = {
+                    id: data.nextId++,
+                    name: clientName,
+                    phone: clientPhone,
+                    address: clientAddress,
+                    devices: [],
+                    notes: '',
+                    createdAt: now,
+                    lastEdited: now
+                };
+                data.clients.push(targetClient);
+            }
+
+            if (device) {
+                if (!targetClient.devices) targetClient.devices = [];
+                targetClient.devices.push(device);
+            }
+
+            if (notes && !targetClient.notes) {
+                targetClient.notes = notes;
+            } else if (notes) {
+                targetClient.notes += '\n' + notes;
+            }
+
+            targetClient.lastEdited = now;
+            saveData(data);
+            closeModal('clientModal');
+            if (deviceOnlyMode) {
+                const backTo = returnToViewId;
+                const again = confirm('✅ Device added to ' + targetClient.name + '.\n\nAdd another device for ' + targetClient.name + '?');
+                deviceOnlyMode = false; returnToViewId = null;
+                if (again) { openAddDevice(targetClient.id, !!backTo); return; }
+                if (backTo) viewClient(backTo);
+            } else {
+                alert('✅ Client saved!');
+            }
+            renderClientList();
+            updateStatsAndUI();
+            populateExistingClientDropdown();
+        }
+    }
+
+    // ============================================================
+    // ==================== VIEW CLIENT ===========================
+    // ============================================================
+
+    let currentViewClientId = null;
+
+    function viewClient(clientId) {
+        const data = loadData();
+        const client = data.clients.find(c => c.id === clientId);
+        if (!client) {
+            alert('Client not found!');
+            return;
+        }
+
+        currentViewClientId = clientId;
+        document.getElementById('viewClientName').textContent = client.name;
+        document.getElementById('viewPhone').textContent = client.phone || '—';
+        document.getElementById('viewAddress').textContent = client.address || '—';
+
+        renderViewDevices(client);
+        renderViewNotes(client);
+        document.getElementById('viewNewNote').value = '';
+
+        document.querySelectorAll('#viewModal .tabs button').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('#viewModal .tabs button[data-tab="viewDevices"]').classList.add('active');
+        document.getElementById('viewDevices').classList.add('active');
+        document.getElementById('viewNotes').classList.remove('active');
+
+        document.getElementById('viewModal').classList.add('active');
+    }
+
+    function renderViewDevices(client) {
+        const container = document.getElementById('viewDevicesList');
+        const devices = client.devices || [];
+
+        if (devices.length === 0) {
+            container.innerHTML = `<p class="text-muted">No devices added yet.</p>`;
+            return;
+        }
+
+        let html = '<div class="device-list">';
+        devices.forEach((d, index) => {
+            const typeLabels = { wifi: '📶 WiFi', camera: '📷 Camera', laptop: '💻 Laptop' };
+            html += `
+                <div class="device-item" id="device_${client.id}_${index}">
+                    <div class="device-info">
+                        <strong>${typeLabels[d.type] || d.type}</strong>
+            `;
+
+            if (d.type === 'wifi') {
+                html += `
+                    <div class="detail">SSID: ${escapeHtml(d.ssid || '—')}</div>
+                    <div class="password-field">
+                        <span>Password: </span>
+                        <span class="pw-text hidden" id="pw_${client.id}_${index}">${escapeHtml(d.password || '—')}</span>
+                        <button class="btn btn-secondary btn-xs" onclick="togglePasswordVisibility('pw_${client.id}_${index}')">👁️</button>
+                        <button class="btn btn-secondary btn-xs" onclick="copyPassword('pw_${client.id}_${index}')">📋</button>
+                    </div>
+                    <div class="detail">Security: ${escapeHtml(d.security || 'WPA2')}</div>
+                `;
+            } else if (d.type === 'camera') {
+                html += `
+                    <div class="detail">Model: ${escapeHtml(d.model || '—')}</div>
+                    <div class="detail">IP: ${escapeHtml(d.ip || '—')}${d.port ? ':'+escapeHtml(d.port) : ''}</div>
+                    <div class="detail">Location: ${escapeHtml(d.location || '—')}</div>
+                    <div class="detail">Username: ${escapeHtml(d.username || '—')}</div>
+                    <div class="password-field">
+                        <span>Password: </span>
+                        <span class="pw-text hidden" id="pw_${client.id}_${index}">${escapeHtml(d.password || '—')}</span>
+                        <button class="btn btn-secondary btn-xs" onclick="togglePasswordVisibility('pw_${client.id}_${index}')">👁️</button>
+                        <button class="btn btn-secondary btn-xs" onclick="copyPassword('pw_${client.id}_${index}')">📋</button>
+                    </div>
+                `;
+            } else if (d.type === 'laptop') {
+                html += `
+                    <div class="detail">Model: ${escapeHtml(d.model || '—')}</div>
+                    <div class="detail">Serial: ${escapeHtml(d.serial || '—')}</div>
+                    <div class="detail">OS: ${escapeHtml(d.os || '—')}</div>
+                    <div class="detail">Username: ${escapeHtml(d.username || '—')}</div>
+                    <div class="password-field">
+                        <span>Password: </span>
+                        <span class="pw-text hidden" id="pw_${client.id}_${index}">${escapeHtml(d.password || '—')}</span>
+                        <button class="btn btn-secondary btn-xs" onclick="togglePasswordVisibility('pw_${client.id}_${index}')">👁️</button>
+                        <button class="btn btn-secondary btn-xs" onclick="copyPassword('pw_${client.id}_${index}')">📋</button>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </div>
+                    <button class="btn btn-danger btn-xs no-print" onclick="deleteDevice(${client.id}, ${index})">🗑️</button>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function renderViewNotes(client) {
+        const container = document.getElementById('viewNotesList');
+        const notes = client.notes || '';
+
+        if (!notes) {
+            container.innerHTML = `<p class="text-muted">No notes yet.</p>`;
+            return;
+        }
+
+        const noteLines = notes.split('\n').filter(n => n.trim());
+        let html = '';
+        noteLines.forEach(n => {
+            html += `
+                <div class="note-item">
+                    <div class="note-text">${escapeHtml(n.trim())}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function switchViewTab(tabId) {
+        document.querySelectorAll('#viewModal .tabs button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll('#viewModal .tab-content').forEach(el => {
+            el.classList.toggle('active', el.id === tabId);
+        });
+    }
+
+    function togglePasswordVisibility(elementId) {
+        const el = document.getElementById(elementId);
+        if (el) {
+            el.classList.toggle('hidden');
+        }
+    }
+
+    function copyPassword(elementId) {
+        const el = document.getElementById(elementId);
+        if (el) {
+            const text = el.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Password copied!');
+            }).catch(() => {
+                const range = document.createRange();
+                range.selectNode(el);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                document.execCommand('copy');
+                alert('✅ Password copied!');
+            });
+        }
+    }
+
+    function deleteDevice(clientId, deviceIndex) {
+        if (!confirm('Delete this device? This cannot be undone.')) return;
+
+        const data = loadData();
+        const client = data.clients.find(c => c.id === clientId);
+        if (client && client.devices) {
+            client.devices.splice(deviceIndex, 1);
+            client.lastEdited = new Date().toISOString();
+            saveData(data);
+            viewClient(clientId);
+            renderClientList();
+            updateStatsAndUI();
+        }
+    }
+
+    function editClientFromView() {
+        if (currentViewClientId) {
+            closeModal('viewModal');
+            openAddClientModal(currentViewClientId);
+        }
+    }
+
+    function addNoteFromView() {
+        if (!currentViewClientId) return;
+        const note = document.getElementById('viewNewNote').value.trim();
+        if (!note) {
+            alert('Please enter a note.');
+            return;
+        }
+
+        const data = loadData();
+        const client = data.clients.find(c => c.id === currentViewClientId);
+        if (client) {
+            const timestamp = new Date().toLocaleString();
+            if (client.notes) {
+                client.notes += `\n[${timestamp}] ${note}`;
+            } else {
+                client.notes = `[${timestamp}] ${note}`;
+            }
+            client.lastEdited = new Date().toISOString();
+            saveData(data);
+            viewClient(currentViewClientId);
+            renderClientList();
+            updateStatsAndUI();
+        }
+    }
+
+    // ============================================================
+    // ==================== PDF GENERATION ========================
+    // ============================================================
+
+    function generatePDF() {
+        const client = currentViewClientId && loadData().clients.find(c => c.id === currentViewClientId);
+        if (!client) { alert('No client selected!'); return; }
+        const devices = client.devices || [];
+        if (!devices.length) { alert('This client has no devices to generate a PDF for.'); return; }
+        const digits = String(client.phone || '').replace(/\D/g, '');
+        if (digits.length < 4) { alert('Add a phone number with at least 4 digits to this client first. The last 4 digits are the PDF password.'); return; }
+        const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+        if (!jsPDFCtor) { alert('The PDF tool could not load. Connect to the internet once and try again.'); return; }
+
+        const pw = digits.slice(-4);
+        const owner = Array.from(rnd(16)).map(b => b.toString(16).padStart(2, '0')).join('');
+        const doc = new jsPDFCtor({ unit: 'pt', format: 'a4', encryption: { userPassword: pw, ownerPassword: owner, userPermissions: ['print'] } });
+        const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48;
+        const footer = () => { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 130, 150); doc.text('Confidential. Contains passwords. AdvanceNet', M, H - 28); };
+        doc.setFillColor(8, 18, 38); doc.rect(0, 0, W, 90, 'F');
+        doc.setFillColor(56, 189, 248); doc.rect(0, 90, W, 3, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.text('AdvanceNet', M, 52);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(170, 195, 235); doc.text('Client password report', M, 72);
+        let y = 128;
+        doc.setTextColor(20, 30, 50); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(String(client.name || 'Client'), M, y); y += 20;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(90, 100, 120);
+        [['Phone', client.phone], ['Address', client.address], ['Generated', new Date().toLocaleString()]].forEach(r => { if (r[1]) { doc.text(r[0] + ': ' + r[1], M, y); y += 15; } });
+        y += 12;
+        devices.forEach(d => {
+            const rows = Object.entries(d).filter(([k, v]) => k !== 'type' && v);
+            if (y + 40 + rows.length * 16 > H - 60) { footer(); doc.addPage(); y = 56; }
+            doc.setFillColor(232, 240, 255); doc.roundedRect(M, y, W - 2 * M, 26, 5, 5, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(15, 40, 90); doc.text(String(d.type || 'device').toUpperCase(), M + 12, y + 17); y += 44;
+            rows.forEach(([k, v]) => {
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(110, 120, 140); doc.text(k.charAt(0).toUpperCase() + k.slice(1), M + 12, y);
+                doc.setFont('courier', 'bold'); doc.setFontSize(11); doc.setTextColor(20, 30, 50); doc.text(String(v), M + 120, y); y += 16;
+            });
+            y += 14;
+        });
+        footer();
+        doc.save('AdvanceNet_' + String(client.name || 'client').replace(/[^a-z0-9]+/gi, '_') + '.pdf');
+        alert('📄 PDF saved.\n\n🔒 Password to open it: ' + pw + '\n(last 4 digits of the client phone number)');
+    }
+
+    // ============================================================
+    // ==================== DARK MODE =============================
+    // ============================================================
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        const btn = document.getElementById('darkModeBtn');
+        btn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    }
+
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        const btn = document.getElementById('darkModeBtn');
+        if (btn) btn.textContent = '☀️';
+    }
+
+    // ============================================================
+    // ==================== KEYBOARD SHORTCUTS ====================
+    // ============================================================
+
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'n') {
+            e.preventDefault();
+            if (!document.getElementById('mainApp').classList.contains('hidden')) {
+                openAddClientModal();
+            }
+        }
+        if (e.ctrlKey && e.key === 'f') {
+            e.preventDefault();
+            if (!document.getElementById('mainApp').classList.contains('hidden')) {
+                document.getElementById('searchInput').focus();
+            }
+        }
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.active:not(#recKeyModal)').forEach(el => {
+                el.classList.remove('active');
+            });
+            closeSettingsDropdown();
+        }
+    });
+
+    // ============================================================
+    // ==================== INITIALIZATION ========================
+    // ============================================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!CONFIGURED || !window.crypto || !crypto.subtle) {
+            el('authSubtitle').textContent = 'Setup needed';
+            fe('configError', !CONFIGURED ? '⚙️ Add your Firebase details to firebase-config.js, then reload. (Or check the internet connection: Firebase did not load.)' : '❌ Open this page over HTTPS so the browser can encrypt your data.');
+            return;
+        }
+        firebase.initializeApp(CFG);
+        auth = firebase.auth(); db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch(function (e) { console.warn('Offline cache unavailable:', e.code); });
+        auth.onAuthStateChanged(function (u) { authReadyResolve(); if (u && !dek && !el('loginEmail').value) el('loginEmail').value = u.email; });
+        showAuth('login');
+    });
+    </script>
+
+</body>
+</html>
